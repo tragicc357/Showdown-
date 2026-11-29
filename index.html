@@ -9,7 +9,52 @@
 <meta name="theme-color" content="#12143a">
 <title>Natalia's Sleepover Showdown</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Nunito+Sans:opsz,wght@6..12,400;6..12,700;6..12,900&display=swap">
-<style>html{box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>html{box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}
+/* ---------- 3.6 home screen ---------- */
+#lobby{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.wrap.hm{gap:0}.pg{display:flex;flex-direction:column;gap:16px;animation:pgIn .25s ease-out}.pg[hidden]{display:none}
+@keyframes pgIn{from{opacity:0;transform:translateY(10px)}}
+.pgh{font-family:var(--display);font-weight:400;font-size:clamp(1.6rem,7vw,2.1rem);margin:4px 0 0;text-align:center}
+.hmtop{display:flex;justify-content:center}
+.hmlogo{display:flex;align-items:center;gap:10px}.hmlogo svg{width:54px;height:54px;flex:0 0 auto;animation:hmSpin 6s linear infinite}@keyframes hmSpin{to{transform:rotate(360deg)}}
+.hmlogo h1{margin:0;font-size:clamp(1.6rem,7.4vw,2.4rem);line-height:.95}
+.hmme{display:flex;align-items:center;gap:14px;background:linear-gradient(160deg,rgba(60,52,150,.6),rgba(24,22,74,.75));border:1px solid rgba(255,255,255,.16);border-radius:24px;padding:10px 14px;box-shadow:0 10px 30px rgba(8,6,30,.45)}
+.hmme .av{flex:0 0 auto;width:96px;height:120px;padding:0}.hmme .av canvas{width:100%;height:100%}
+.hmme .info{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}.hmme input{font-size:1.15rem;padding:10px 12px}
+.hmme.need input{outline:4px solid #f6ff5c;animation:hmNeed 1s ease-in-out infinite alternate}@keyframes hmNeed{to{outline-color:#ff4fd8}}
+.hmnudge{margin:-8px 0 0;text-align:center;font-weight:900;color:#f6ff5c}
+#lobby .obhero{align-items:center;text-align:center;padding:18px 16px 16px;min-height:120px;justify-content:center}
+#lobby .obhero b{font-family:var(--display);font-weight:400;font-size:clamp(2.6rem,13vw,3.6rem);line-height:1;letter-spacing:.04em;text-shadow:0 5px 0 rgba(40,20,110,.55)}
+#lobby .obhero .obtag{position:static}#lobby .obhero i{opacity:.9}
+.hmtiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hmt{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:112px;padding:12px 8px;border-radius:22px;border:3px solid rgba(255,255,255,.85);color:#fff;text-align:center;cursor:pointer;transition:transform .12s}
+.hmt:active{transform:scale(.95)}.hmt i{font-style:normal;font-size:2.4rem;line-height:1;filter:drop-shadow(0 3px 0 rgba(0,0,0,.25))}.hmt b{font-family:var(--display);font-weight:400;font-size:1.35rem;line-height:1.05}.hmt small{font-weight:800;font-size:.75rem;opacity:.92}
+.hmt{animation:tileIn .45s cubic-bezier(.2,1.5,.4,1) backwards}.hmt:nth-child(2){animation-delay:.05s}.hmt:nth-child(3){animation-delay:.1s}.hmt:nth-child(4){animation-delay:.15s}.hmt:nth-child(5){animation-delay:.2s}.hmt:nth-child(6){animation-delay:.25s}
+@keyframes tileIn{from{opacity:0;transform:scale(.6)}}
+.hmt.t1{background:linear-gradient(140deg,#ff5f9b,#ff9a3c);box-shadow:0 6px 0 #b03a5e}.hmt.t2{background:linear-gradient(140deg,#3fe0c8,#2f8cff);box-shadow:0 6px 0 #1f5aa8}
+.hmt.t3{background:linear-gradient(140deg,#ffd23e,#ff8a2a);box-shadow:0 6px 0 #b0611a;color:#2a1a00}.hmt.t4{background:linear-gradient(140deg,#a77bff,#ff5fd2);box-shadow:0 6px 0 #6a3fb0}
+.hmt.t4.off{background:linear-gradient(140deg,#7a7a9a,#55557a);box-shadow:0 6px 0 #35355a}
+.hmbadge{position:absolute;top:6px;right:8px;font-style:normal;background:#6fff8a;color:#0e2a14;border-radius:99px;padding:1px 8px;font-size:.72rem;font-weight:900;box-shadow:0 0 12px rgba(111,255,138,.8)}
+.hmnav-unused{position:fixed;z-index:5;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));width:min(560px,calc(100% - 20px));display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:6px;border-radius:24px;background:rgba(18,16,56,.9);border:1px solid rgba(255,255,255,.18);box-shadow:0 10px 30px rgba(0,0,0,.5);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#lobby[hidden] .hmnav{display:none}
+.hmnav button{position:relative;display:flex;flex-direction:column;align-items:center;gap:0;padding:6px 2px;border-radius:18px;background:transparent;box-shadow:none;border:none;color:var(--dim);font-size:.7rem;font-weight:900;min-height:52px}
+.hmnav button i{font-style:normal;font-size:1.45rem;line-height:1.1;transition:transform .15s}.hmnav button[aria-pressed="true"]{background:linear-gradient(140deg,#ff4fd8,#7b5cff);color:#fff}.hmnav button[aria-pressed="true"] i{transform:scale(1.15)}
+.hmnav .hmbadge{top:0;right:6px;padding:0 6px}
+.setrow{display:flex;align-items:center;gap:12px;font-weight:800}
+.hmsub{justify-content:center}.tro{display:flex;flex-direction:column;gap:12px}.tro[hidden]{display:none}
+#pgParty #onlineBox h2{margin-top:0}
+#lobby:not([hidden]) ~ #ytBtn{top:16px;right:16px;width:44px;height:44px;font-size:1.2rem}
+.hmtop{position:relative;padding:0 50px}.hmgear{position:absolute;left:0;top:50%;transform:translateY(-50%);width:44px;height:44px;padding:0;border-radius:50%;font-size:1.3rem;background:rgba(58,52,134,.9);box-shadow:0 3px 0 #241f66;border:2px solid rgba(255,255,255,.3)}
+.pgbar{display:flex;align-items:center;gap:10px}.pgbar .pgh{flex:1;text-align:left;margin:0;font-size:clamp(1.3rem,6vw,1.9rem)}
+.hmback{flex:0 0 auto;min-height:52px;padding:10px 18px;font-size:1.1rem;border-radius:16px;background:linear-gradient(140deg,#ff4fd8,#7b5cff);box-shadow:0 5px 0 #4a2fa8;border:2px solid #fff8ef}
+.hmt.t5{background:linear-gradient(140deg,#ff7ac8,#ffb3d9);box-shadow:0 6px 0 #b04a86;color:#3a0a2a}.hmt.t6{background:linear-gradient(140deg,#6fdc5a,#2fbf8f);box-shadow:0 6px 0 #1f7a5a}
+.hmtiles .hmt{min-height:100px}
+.pgbar{padding-right:52px}
+.hmlogo h1{text-align:left}.hmlogo h1 small{display:block;font-size:.5em;line-height:1.1;letter-spacing:.04em}.hmlogo h1 span{display:inline}
+@media (min-width:700px){#lobby .wrap.hm{margin-block:auto}.hmtiles .hmt{min-height:150px}.hmt i{font-size:3.4rem}.hmt b{font-size:1.8rem}.hmt small{font-size:.9rem}
+ #lobby .obhero{min-height:170px}.hmme .av{width:120px;height:150px}.hmlogo svg{width:70px;height:70px}.pg{gap:20px}}
+@media (min-width:1000px) and (orientation:landscape){#lobby .wrap.hm{max-width:920px}.hmtiles{grid-template-columns:repeat(3,1fr)}.hmtiles .hmt{min-height:130px}#lobby .obhero{min-height:140px}}
+</style>
 <script>
 /* ============ ONE SETTING ============
    Paste your Firebase Realtime Database URL between the quotes below.
@@ -369,23 +414,14 @@ body.inob #ytBtn{top:166px;right:12px;width:44px;height:44px;font-size:1.2rem}
 
 <!-- LOBBY -->
 <section class="screen scroll" id="lobby">
-  <div class="wrap">
-    <header>
-      <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      <div class="logo">
-        <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#e2f73b"/><path d="M22 14a50 50 0 0 1 0 72M78 14a50 50 0 0 0 0 72" fill="none" stroke="#ff4f7b" stroke-width="6" stroke-linecap="round" stroke-dasharray="4 9"/></svg>
-        <h1><small>Natalia's</small>Sleepover <span>Showdown</span></h1>
-        <div style="display:flex;flex-direction:column;gap:8px;margin-left:auto">
-          <button class="round" id="musBtn" type="button" aria-pressed="true" aria-label="Music">🎵</button>
-          <button class="round" id="sfxBtn" type="button" aria-pressed="true" aria-label="Sound effects">🔊</button>
-        </div>
+  <div class="wrap hm">
+    <!-- HOME -->
+    <div class="pg" id="pgHome">
+      <div class="hmtop">
+        <div class="hmlogo"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#e2f73b"/><path d="M22 14a50 50 0 0 1 0 72M78 14a50 50 0 0 0 0 72" fill="none" stroke="#ff4f7b" stroke-width="6" stroke-linecap="round" stroke-dasharray="4 9"/></svg><h1><small>Natalia's</small>Sleepover <span>Showdown</span></h1></div>
+        <button class="hmgear" type="button" data-go="set" aria-label="Settings">⚙️</button>
       </div>
-    </header>
-
-    <button class="obhero" id="obBtn" type="button"><span class="obtag">NEW · PETS + HOUSE TYCOON</span><b>Sleepover Obby</b><span>Hatch pets, build your dream sleepover house, and race your friends through 7 obstacle courses!</span><em class="obplay">▶ TAP TO PLAY</em><i aria-hidden="true">🏃‍♀️</i></button>
-
-    <div class="panel">
-      <div class="me">
+      <div class="hmme">
         <button class="av" id="avBtn" type="button" aria-label="Customize your character"><canvas id="meCv" width="172" height="216"></canvas><span id="sideOut">🥎</span></button>
         <div class="info">
           <input id="nameIn" maxlength="14" autocomplete="off" placeholder="Type your name" aria-label="Your name">
@@ -393,9 +429,67 @@ body.inob #ytBtn{top:166px;right:12px;width:44px;height:44px;font-size:1.2rem}
           <div class="xp"><i id="xpBar"></i></div>
         </div>
       </div>
-      <div class="field"><span class="label">Difficulty</span><div class="chips" id="diff"><button type="button" data-p="0">Classic</button><button type="button" data-p="1">Pro · faster games, tighter timing, +20% score</button></div></div>
-      <div class="field"><span class="label">Music</span><div class="chips" id="mStyle"></div></div>
-      <div class="field"><span class="label">Softball chants</span><div class="chips" id="chantOpt"></div></div>
+      <p class="hmnudge" id="hmNudge" hidden>👆 Type your name to start!</p>
+      <button class="obhero" id="obBtn" type="button"><span class="obtag">3D OBBY · PETS · HOUSE</span><b>▶ PLAY</b><span>Race, hatch pets and build your house</span><i aria-hidden="true">🏃‍♀️</i></button>
+      <div class="hmtiles">
+        <button class="hmt t1" type="button" data-go="party"><i>🎉</i><b>Party</b><small>Play with friends</small><em class="hmbadge" id="hmOn" hidden></em></button>
+        <button class="hmt t2" type="button" id="tClaw"><i>🧸</i><b>Prize Claw</b><small>Win prizes</small></button>
+        <button class="hmt t3" type="button" id="tDaily"><i>⭐</i><b>Daily</b><small>Today's challenge</small></button>
+        <button class="hmt t4" type="button" id="tHang"><i>🛋️</i><b>Hangout</b><small>Chat · UNO · Connect 4</small></button>
+        <button class="hmt t5" type="button" data-go="me"><i>👗</i><b>My Look</b><small>Outfits · hair · sidekick</small></button>
+        <button class="hmt t6" type="button" data-go="tro"><i>🏆</i><b>Trophies</b><small id="tTroS">Stickers · prizes · scores</small></button>
+      </div>
+      <button class="pink" id="clawBtn" type="button" hidden>Prize Claw</button>
+    </div>
+
+    <!-- PARTY -->
+    <div class="pg" id="pgParty" hidden>
+      <div class="pgbar"><button class="hmback" type="button" data-go="home">← Back</button><h2 class="pgh">🎉 Party with friends</h2></div>
+      <div class="field" id="onlineBox" hidden>
+      <h2>Who's online</h2>
+      <p class="dim">Pick the friends you want, then start a party. They get an invite on their screen.</p>
+      <ul class="peers" id="peers"></ul>
+      <p class="dim" id="peersNone"></p>
+      <button class="teal" id="hangBtn" type="button">🛋️ Hangout lobby · chat, UNO and Connect 4</button>
+    </div>
+      <div class="field">
+      <button class="go" id="hostBtn" type="button">Start a party</button>
+      <div class="chips" id="lead" aria-label="When the first game starts">
+        <button type="button" data-s="30" aria-pressed="true">Starts in 30 sec</button>
+        <button type="button" data-s="60" aria-pressed="false">1 min</button>
+        <button type="button" data-s="120" aria-pressed="false">2 min</button>
+        <button type="button" data-s="180" aria-pressed="false">3 min</button>
+      </div>
+      <div class="chips" id="pickMode" aria-label="Which games to play">
+        <button type="button" data-m="0" aria-pressed="true">Surprise games</button>
+        <button type="button" data-m="1" aria-pressed="false">Pick the games</button>
+        <button type="button" data-m="2" aria-pressed="false" id="voteModeBtn" hidden>Vote on the games</button>
+      </div>
+      <p class="dim" id="voteHint" hidden style="font-weight:700">Everyone in the party votes during the countdown. The top five get played, and the most-voted game is the Golden Round. Voting parties start in at least 1 minute.</p>
+      <div id="pickBox" hidden>
+        <div class="chips" id="pickGames"></div>
+        <p class="dim" id="pickNote" style="margin-top:8px;font-weight:700"></p>
+      </div>
+    </div>
+      <div class="or">OR JOIN A FRIEND</div>
+    <div class="field">
+      <div class="row">
+        <input id="codeIn" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Party code" aria-label="Party code from your friend">
+        <button class="pink" id="joinBtn" type="button">Join party</button>
+      </div>
+      <p class="err" id="joinErr" role="alert"></p>
+    </div>
+      <div class="or">OR PLAY ALONE</div>
+      <div class="row">
+      <button class="teal" id="dailyBtn" type="button">⭐ Daily challenge</button>
+      <button id="soloBtn" type="button">🎯 Practice alone</button>
+    </div><p class="dim" id="dailyNote" style="margin-top:-12px">Same five games for everyone today. Beat your best, then dare a friend to top it.</p>
+    </div>
+
+    <!-- ME -->
+    <div class="pg" id="pgMe" hidden>
+      <div class="pgbar"><button class="hmback" type="button" data-go="home">← Back</button><h2 class="pgh">👗 My character</h2></div>
+      <div class="panel">
       <button id="makerBtn" type="button" aria-expanded="false">Customize my character</button>
       <div id="maker" hidden>
         <div class="mk">
@@ -417,75 +511,52 @@ body.inob #ytBtn{top:166px;right:12px;width:44px;height:44px;font-size:1.2rem}
         <div class="field"><span class="label">In your hand · win prizes in the Prize Claw to carry them</span><div class="chips" id="oIt"></div></div>
         <div class="field"><span class="label">Sidekick · unlock more with levels and stickers</span><div class="avs" id="avs"></div></div>
       </div>
+      </div>
     </div>
 
-    <div class="field" id="onlineBox" hidden>
-      <h2>Who's online</h2>
-      <p class="dim">Pick the friends you want, then start a party. They get an invite on their screen.</p>
-      <ul class="peers" id="peers"></ul>
-      <p class="dim" id="peersNone"></p>
-      <button class="teal" id="hangBtn" type="button">🛋️ Hangout lobby · chat, UNO and Connect 4</button>
-    </div>
-    <div class="field">
-      <button class="go" id="hostBtn" type="button">Start a party</button>
-      <div class="chips" id="lead" aria-label="When the first game starts">
-        <button type="button" data-s="30" aria-pressed="true">Starts in 30 sec</button>
-        <button type="button" data-s="60" aria-pressed="false">1 min</button>
-        <button type="button" data-s="120" aria-pressed="false">2 min</button>
-        <button type="button" data-s="180" aria-pressed="false">3 min</button>
-      </div>
-      <div class="chips" id="pickMode" aria-label="Which games to play">
-        <button type="button" data-m="0" aria-pressed="true">Surprise games</button>
-        <button type="button" data-m="1" aria-pressed="false">Pick the games</button>
-        <button type="button" data-m="2" aria-pressed="false" id="voteModeBtn" hidden>Vote on the games</button>
-      </div>
-      <p class="dim" id="voteHint" hidden style="font-weight:700">Everyone in the party votes during the countdown. The top five get played, and the most-voted game is the Golden Round. Voting parties start in at least 1 minute.</p>
-      <div id="pickBox" hidden>
-        <div class="chips" id="pickGames"></div>
-        <p class="dim" id="pickNote" style="margin-top:8px;font-weight:700"></p>
-      </div>
-    </div>
-    <div class="or">OR JOIN A FRIEND</div>
-    <div class="field">
-      <div class="row">
-        <input id="codeIn" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Party code" aria-label="Party code from your friend">
-        <button class="pink" id="joinBtn" type="button">Join party</button>
-      </div>
-      <p class="err" id="joinErr" role="alert"></p>
-    </div>
-    <div class="row">
-      <button class="teal" id="dailyBtn" type="button">Daily challenge</button>
-      <button id="soloBtn" type="button">Practice</button>
-    </div>
-    <button class="pink" id="clawBtn" type="button" style="margin-top:-8px">Prize Claw</button>
-    <p class="dim" id="dailyNote" style="margin-top:-12px">Same five games for everyone today. Beat your best, then dare a friend to top it.</p>
-
-    <div class="field">
+    <!-- TROPHIES -->
+    <div class="pg" id="pgTro" hidden>
+      <div class="pgbar"><button class="hmback" type="button" data-go="home">← Back</button><h2 class="pgh">🏆 Trophies</h2></div>
+      <div class="chips hmsub" id="troTabs"><button type="button" data-t="hof" aria-pressed="true">🏆 Hall of Fame</button><button type="button" data-t="shelf" aria-pressed="false">🎁 Prizes</button><button type="button" data-t="stk" aria-pressed="false">⭐ Stickers</button><button type="button" data-t="games" aria-pressed="false">🎮 Games</button></div>
+      <div class="tro" data-t="hof"><div class="field">
       <h2>Hall of Fame</h2>
       <p class="dim" id="hsNote"></p>
       <div class="chips" id="hsScope" hidden></div>
       <div class="chips tabs" id="hsTabs"></div>
       <ol class="board" id="hsList"></ol>
       <p class="dim" id="hsEmpty">No scores here yet. Be the first!</p>
-    </div>
-    <div class="field">
+    </div></div>
+      <div class="tro" data-t="shelf" hidden><div class="field">
       <h2>Prize shelf</h2>
       <p class="dim">Win medals in every game and fill your sticker book to earn these. Frames go around your character, and stickers unlock new sidekicks too.</p>
       <div class="grid" id="prizes"></div>
       <h2 style="margin-top:8px">Claw prizes <span class="dim" id="plushCount" style="font-family:var(--body);font-size:.9rem;font-weight:900"></span></h2>
       <p class="dim">Prizes to grab from the Prize Claw: plush toys, candy and treats, squishies and name-brand toys, and gear like headphones, a game controller and a smartphone. Earn tokens from stars, stickers and daily challenges, then carry what you win.</p>
       <div class="grid" id="plushes"></div>
-    </div>
-    <div class="field">
+    </div></div>
+      <div class="tro" data-t="stk" hidden><div class="field">
       <h2>Sticker book <span class="dim" id="stkCount" style="font-family:var(--body);font-size:.9rem;font-weight:900"></span></h2>
       <div class="grid" id="stickers"></div>
-    </div>
-    <div class="field">
+    </div></div>
+      <div class="tro" data-t="games" hidden><div class="field">
       <h2>The games</h2>
       <p class="dim">Every party plays five of these twelve: the host picks them, or it's a surprise mix. The last round is the Golden Round, worth double.</p>
       <div class="games" id="lineup"></div>
+    </div></div>
     </div>
-    <p class="dim" id="verOut" style="text-align:center;font-size:.8rem">Version 3.5</p>
+
+    <!-- SETTINGS -->
+    <div class="pg" id="pgSet" hidden>
+      <div class="pgbar"><button class="hmback" type="button" data-go="home">← Back</button><h2 class="pgh">⚙️ Settings</h2></div>
+      <div class="panel">
+        <div class="setrow"><button class="round" id="musBtn" type="button" aria-pressed="true" aria-label="Music">🎵</button><span>Music on or off</span></div>
+        <div class="setrow"><button class="round" id="sfxBtn" type="button" aria-pressed="true" aria-label="Sound effects">🔊</button><span>Sound effects on or off</span></div>
+        <div class="field"><span class="label">Music</span><div class="chips" id="mStyle"></div></div>
+        <div class="field"><span class="label">Softball chants</span><div class="chips" id="chantOpt"></div></div>
+        <div class="field"><span class="label">Difficulty</span><div class="chips" id="diff"><button type="button" data-p="0">Classic</button><button type="button" data-p="1">Pro · faster games, tighter timing, +20% score</button></div></div>
+      </div>
+      <p class="dim" id="verOut" style="text-align:center;font-size:.8rem">Version 3.6</p>
+    </div>
   </div>
 </section>
 
@@ -2716,6 +2787,26 @@ function obHouseRender(m){hmAccrue();const h=SO.home,nx=hmNext()[0];const hd=oel
 function remDrop(R){if(!R)return;avDrop(R.A);if(R.pets){R.pets.forEach(f=>petDrop(f.g));R.pets=null;}}
 function petCloseAll(){$("pSheet").hidden=true;$("pDet").hidden=true;if(PH.on)petHatchClose();trLeave();}
 $("hmPets").onclick=()=>{if(OB.resetCtl)OB.resetCtl();sfx.tap();petSheet("pets");};
+
+
+/* ---------- 3.6 home screen: one page at a time with a menu bar at the bottom ---------- */
+const HM={pg:"home"};
+function hmPage(p){HM.pg=p;const map={home:"pgHome",party:"pgParty",me:"pgMe",tro:"pgTro",set:"pgSet"};Object.entries(map).forEach(([k,id])=>{$(id).hidden=k!==p;});
+  $("lobby").scrollTop=0;
+  if(p==="me"){$("maker").hidden=false;$("makerBtn").hidden=true;try{renderMaker();}catch(e){}}hmHome();}
+function hmHome(){const nm=($("nameIn").value||"").trim();$("hmNudge").hidden=!!nm;document.querySelector(".hmme").classList.toggle("need",!nm);
+  const on=document.querySelectorAll("#peers li").length,ok=!$("onlineBox").hidden;$("hmOn").hidden=!on;$("hmOn").textContent=on+" online";
+  try{const st=$("stkCount").textContent.trim();if(st)$("tTroS").textContent="Stickers "+st.replace(/[()]/g,"");}catch(e){}
+  $("tHang").classList.toggle("off",!ok);$("tHang").querySelector("small").textContent=ok?"Chat · UNO · Connect 4":"Needs the online game";}
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{sfx.tap();hmPage(b.dataset.go);}));
+$("avBtn").onclick=()=>{sfx.tap();hmPage("me");};
+$("tClaw").onclick=()=>$("clawBtn").click();$("tDaily").onclick=()=>$("dailyBtn").click();
+$("tHang").onclick=()=>{if($("onlineBox").hidden){sfx.bad();return;}$("hangBtn").click();};
+$("nameIn").addEventListener("input",hmHome);
+document.querySelectorAll("#troTabs button").forEach(b=>b.addEventListener("click",()=>{sfx.tap();document.querySelectorAll("#troTabs button").forEach(x=>x.setAttribute("aria-pressed",x===b));document.querySelectorAll(".tro").forEach(t=>t.hidden=t.dataset.t!==b.dataset.t);}));
+setInterval(()=>{if(!$("lobby").hidden)hmHome();},2000);
+$("obBtn").addEventListener("click",e=>{if(!($("nameIn").value||"").trim()){$("nameIn").focus();}},true);
+hmPage("home");
 
 /* ---------- prize claw ---------- */
 const kcv=$("clawCv"),kc=kcv.getContext("2d");let KW=300,KH=400;
