@@ -64,6 +64,10 @@ main{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:18px;pad
 <section class="ocean" id="ocean" aria-label="Dive progress">
   <div class="rays"></div>
   <div id="snow"></div>
+  <div class="fish f1"><svg viewBox="0 0 40 20"><path d="M2 10 Q14 0 28 10 Q14 20 2 10Z" fill="#ffb86b"/><path d="M28 10 L38 3 V17Z" fill="#ffb86b"/><circle cx="9" cy="9" r="1.6" fill="#04161e"/></svg></div>
+  <div class="fish f2"><svg viewBox="0 0 40 20"><path d="M2 10 Q14 0 28 10 Q14 20 2 10Z" fill="#5ee6d0"/><path d="M28 10 L38 3 V17Z" fill="#5ee6d0"/><circle cx="9" cy="9" r="1.6" fill="#04161e"/></svg></div>
+  <div class="fish f3"><svg viewBox="0 0 40 20"><path d="M2 10 Q14 0 28 10 Q14 20 2 10Z" fill="#c3a6ff"/><path d="M28 10 L38 3 V17Z" fill="#c3a6ff"/><circle cx="9" cy="9" r="1.6" fill="#04161e"/></svg></div>
+  <div class="jelly"><svg viewBox="0 0 30 40"><path d="M3 16 Q15 -4 27 16 Z" fill="#ff8fa3" opacity=".85"/><path d="M8 16 q-2 10 1 20 M15 16 q2 10 -1 22 M22 16 q-2 10 1 18" stroke="#ff8fa3" stroke-width="1.6" fill="none" opacity=".7"/></svg></div>
   <div class="track"></div>
   <div id="nodes"></div>
   <svg class="floor" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 Q60 10 120 35 T250 30 T400 38 V100 H0Z" fill="#0d2a33"/><path d="M0 60 Q80 40 170 58 T400 55 V100 H0Z" fill="#123843"/><path d="M40 45 q-8 -30 4 -45 M48 45 q8 -22 -2 -38 M330 40 q-6 -26 6 -40" stroke="#ff5a5f" stroke-width="4" fill="none" opacity=".7"/></svg>
@@ -76,7 +80,7 @@ main{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:18px;pad
     <circle cx="44" cy="38" r="8" fill="#0a3443" stroke="#ff5a5f" stroke-width="3"/><circle cx="68" cy="38" r="8" fill="#0a3443" stroke="#ff5a5f" stroke-width="3"/><circle cx="92" cy="38" r="8" fill="#0a3443" stroke="#ff5a5f" stroke-width="3"/>
     <path d="M118 30 l14 -8 v32 l-14 -8z" fill="#ff5a5f"/><circle cx="16" cy="39" r="4" fill="#fff8d8"/>
   </svg></div>
-  <div class="readout"><span>Depth</span><strong id="depth">0 m</strong><span id="lvl">Ready to dive</span></div>
+  <div class="readout"><span id="zone">Sunlight Zone</span><strong id="depth">0 m</strong><span id="lvl">Ready to dive</span></div>
   <div class="o2" id="o2" hidden aria-label="Oxygen"><span>O₂</span><i></i><i></i><i></i></div>
 </section>
 
@@ -181,6 +185,21 @@ input::placeholder,textarea::placeholder{color:#6f959b}
 .lb{position:fixed;inset:0;background:rgba(0,0,0,.88);display:grid;place-items:center;z-index:20;padding:16px;cursor:zoom-out}
 .lb img{max-width:100%;max-height:100%;border-radius:12px}
 </style>
+<style>
+.fish{width:34px;animation:swim linear infinite;opacity:.85}
+.fish svg,.jelly svg{display:block}
+.f1{top:28%;animation-duration:19s}.f2{top:46%;width:24px;animation-duration:26s;animation-delay:-9s}.f3{top:62%;width:20px;animation-duration:31s;animation-delay:-20s}
+@keyframes swim{from{left:108%}to{left:-14%}}
+.jelly{width:30px;left:18%;top:72%;filter:drop-shadow(0 0 8px #ff8fa3);animation:jel 6s ease-in-out infinite}
+@keyframes jel{50%{transform:translateY(-26px)}}
+@media(max-width:780px){.f3,.jelly{display:none}}
+.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--coral);color:#fff;font-weight:800;padding:12px 20px;border-radius:99px;z-index:30;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:tin .4s ease-out,tout .4s ease-in 2.8s forwards;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+@keyframes tin{from{transform:translate(-50%,-30px);opacity:0}}@keyframes tout{to{transform:translate(-50%,-30px);opacity:0}}
+.logi{display:grid;gap:2px;text-align:left;background:var(--card);border:2px solid transparent;border-radius:18px;padding:12px 14px}
+.logi:hover{border-color:var(--glow)}
+.logi strong{color:var(--glow);font-size:14px}.logi .t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.logi small{color:var(--soft)}
+.rankbar{height:10px;border-radius:9px;background:var(--abyss);overflow:hidden}.rankbar i{display:block;height:100%;background:var(--glow);border-radius:9px;transition:width 1s}
+</style>
 <section class="panel" id="panel" aria-live="polite">
   <p class="kicker">Homework, but make it a dive</p>
   <h2>Scan a problem. Solve it step by step.</h2>
@@ -214,7 +233,8 @@ function tone(notes,type='sine',len=.12){
   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
     notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*len;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+len*1.6);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len*1.7)})}catch(e){}
 }
-const sfx={good:()=>tone([660,880,1320]),bad:()=>tone([200,150],'triangle',.15),win:()=>tone([523,659,784,1047,1319],'sine',.11),tap:()=>tone([520],'sine',.05)};
+const buzz=v=>{try{navigator.vibrate&&navigator.vibrate(v)}catch(e){}};
+const sfx={good:()=>{tone([660,880,1320]);buzz(25)},bad:()=>{tone([200,150],'triangle',.15);buzz([50,40,50])},win:()=>tone([523,659,784,1047,1319],'sine',.11),tap:()=>tone([520],'sine',.05)};
 function drawMute(){$('#wave').style.display=store.mute?'none':'';$('#mute').setAttribute('aria-label',store.mute?'Sound off':'Sound on')}
 $('#mute').onclick=()=>{store.mute=!store.mute;save();drawMute();sfx.tap()};
 
@@ -234,6 +254,7 @@ function pos(l,n){return n?14+l*(68/(n+1)):14}
 function dive(l,n){
   $('#sub').style.top=(l>n?84:pos(l,n))+'%';
   document.querySelectorAll('.node').forEach((d,i)=>d.classList.toggle('on',i<l));
+  {const Z=['Sunlight Zone','Twilight Zone','Midnight Zone','The Abyss','The Trench'];const fr=n?Math.min(l,n+1)/(n+1):0;$('#zone').textContent=Z[Math.min(4,Math.floor(fr*5))];}
   $('#depth').textContent=(l>n?n*40+40:l*40)+' m';
   $('#lvl').textContent=!n?'Ready to dive':l>n?'Treasure reached':l===0?'At the surface':l+' of '+n+' levels cleared';
 }
@@ -249,7 +270,7 @@ function start(){
   store.players.forEach((p,i)=>{
     const b=el('button','pc');b.setAttribute('aria-pressed',i===store.cur);
     const av=el('span','av',p.grade);av.style.background=COLORS[i%4];
-    const t=el('span');t.append(el('strong',null,p.name),el('small',null,'Grade '+p.grade+' · '+p.pearls+' pearls'));
+    const t=el('span');t.append(el('strong',null,p.name),el('small',null,rank(p.pearls).name+((p.days||0)>1?' · '+p.days+'-day streak':'')));
     b.append(av,t);
     b.onclick=()=>{if(store.cur===i){rename(i);return}store.cur=i;save();sfx.tap();drawPearls();start()};
     who.append(b);
@@ -269,6 +290,7 @@ function start(){
   panel.append(typed,tgo,msg);
   const demo=el('p','small');const dl=el('button','link','Try a sample problem');dl.onclick=()=>play(me().grade>=9?DEMO10:DEMO6);
   demo.append('New here? ',dl);panel.append(demo);
+  const lg=el('button','alt','Dive log'+((p0=>p0.log&&p0.log.length?' ('+p0.log.length+')':'')(me()))+' · review past problems');lg.onclick=logView;panel.append(lg);
 }
 function rename(i){
   screen();const p=store.players[i];
@@ -302,10 +324,10 @@ function go(img,which,typed,msg){
 }
 
 /* Claude */
-function promptFor(which,typed){
+function promptFor(which,typed,similar){
   const p=me();
   return `You are a patient math tutor turning ONE homework problem into a step-by-step game for a student in grade ${p.grade}.
-${typed?'The problem, typed by the student: '+typed:'The problem is in the attached photo.'+(which?' The student wants problem number '+which+'.':' If there are several, use the first clear one.')}
+${similar?'Make up ONE new practice problem of the same type and difficulty as this one, with different numbers (and a new story if it is a word problem): '+similar+' Use that new problem.':typed?'The problem, typed by the student: '+typed:'The problem is in the attached photo.'+(which?' The student wants problem number '+which+'.':' If there are several, use the first clear one.')}
 Read the problem carefully. It may be an equation, an expression, a graph or diagram question, or a WORD PROBLEM. For a word problem, copy the full story into "problem", and make the first steps about understanding it: what the question is actually asking, which numbers and units matter (and any that don't), and turning the words into an equation or plan; then solve, and finish with a step that checks the answer makes sense in the story, with units. Break the solution into 3 to 7 small steps a grade-${p.grade} student can follow. Each step asks the student to choose the right next move or value, with 4 short choices: one correct and three tempting mistakes students really make. Talk like a friendly older student, not a little-kid teacher. Teach the idea, not just the answer.
 Write all math with \\( ... \\) for inline LaTeX. Write money as plain text like "$5" without LaTeX. Keep each question under 30 words and each choice under 15 words. For a word problem, make the bonus a new short word problem.
 Reply with ONLY JSON, no markdown:
@@ -314,21 +336,43 @@ Reply with ONLY JSON, no markdown:
 If the image has no readable math problem, reply {"ok":false,"message":"short friendly explanation of what to fix, like better lighting or a closer photo"}.`;
 }
 function loading(t){screen();const d=el('div','load');d.append(el('div','sonar'),el('h3',null,t),el('p','small','Scanning… this takes a few seconds'));panel.append(d)}
-async function build(img,which,typed,keep){
-  loading('Reading your problem');
+async function build(img,which,typed,keep,similar){
+  loading(similar?'Making a practice problem':'Reading your problem');
   try{
     const opts={modelTier:'complex'};if(img)opts.images=[img];
     let g;
-    if(sample.json)g=await sample.json(promptFor(which,typed),opts);
-    else{const r=await sample(promptFor(which,typed),opts);g=JSON.parse(r.text.slice(r.text.indexOf('{'),r.text.lastIndexOf('}')+1))}
+    if(sample.json)g=await sample.json(promptFor(which,typed,similar),opts);
+    else{const r=await sample(promptFor(which,typed,similar),opts);g=JSON.parse(r.text.slice(r.text.indexOf('{'),r.text.lastIndexOf('}')+1))}
     if(!g||g.ok===false)return fail((g&&g.message)||'Could not find a math problem there.');
     g.steps=(g.steps||[]).filter(s=>Array.isArray(s.choices)&&s.choices.length>=2&&s.choices[s.answer]!=null);
     if(!g.steps.length)return fail('That one was hard to break into steps. Try a closer photo or type it in.');
-    g.read=true;play(g,img||keep);
+    g.read=!similar;play(g,img||keep);
   }catch(e){fail(e&&e.code==='rate_limited'?'Out of free dives for now. Try again later, or play a sample dive.':e&&e.code==='bad_key'?'The photo scanning key stopped working. A parent can fix it with the gear button up top.':e&&e.code==='not_granted'?'The problem reader is not set up.':'Something went wrong reading that. Try again, or type the problem.')}
 }
 function fail(m){screen();panel.append(el('p','kicker','Murky water'),el('h2',null,'Couldn’t read that one'),el('p','lead',m));if(lastErr)panel.append(el('p','small','Details: '+lastErr));lastErr='';const b=el('button','go','Try again');b.onclick=start;panel.append(b)}
 
+/* progress */
+const RANKS=[[0,'Snorkeler'],[30,'Reef Diver'],[100,'Deep Diver'],[250,'Wreck Hunter'],[500,'Abyss Explorer'],[1000,'Trench Legend']];
+function rank(n){let i=0;RANKS.forEach((x,j)=>{if(n>=x[0])i=j});const nx=RANKS[i+1];return{name:RANKS[i][1],from:RANKS[i][0],next:nx?nx[0]:0,nextName:nx?nx[1]:''}}
+const dayStr=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function toast(t){const d=el('div','toast',t);d.setAttribute('role','status');document.body.append(d);setTimeout(()=>d.remove(),3300)}
+function logView(){
+  screen();const p=me();
+  panel.append(el('p','kicker','Dive log · '+p.name),el('h2',null,'Past dives'));
+  if(!(p.log&&p.log.length))panel.append(el('p','lead','Nothing here yet. Every problem you finish gets saved here, so you can review it before a quiz or test.'));
+  else panel.append(el('p','lead','Tap one to review the solution or practice one just like it.'));
+  (p.log||[]).forEach((d,i)=>{const b=el('button','logi');b.append(el('strong',null,d.topic||'Math'),el('span','t',d.problem),el('small',null,d.date));b.onclick=()=>logEntry(i);panel.append(b)});
+  const bk=el('button','alt','Back');bk.onclick=start;panel.append(bk);math(panel);
+}
+function logEntry(i){
+  const d=me().log[i];screen();
+  panel.append(el('p','kicker',(d.topic||'Math')+' · '+d.date),el('h2',null,'Review'));
+  const pc=el('div','pcard');const w=el('span');w.append(el('span','lbl','Problem'),el('span','t',d.problem));pc.append(w);panel.append(pc);
+  const b=el('div','board');b.append(el('h3',null,'Solution'));const ol=el('ol');(d.steps||[]).forEach(x=>{const li=el('li');li.append(el('small',null,x.title),el('span',null,x.choice));ol.append(li)});b.append(ol);if(d.finalAnswer)b.append(el('div','fin',d.finalAnswer));panel.append(b);
+  const row=el('div','row');
+  if(sample){const pr=el('button','go','Practice one like this');pr.onclick=()=>build(null,'','',null,d.problem);row.append(pr)}
+  const bk=el('button','alt','Back to log');bk.onclick=logView;row.append(bk);panel.append(row);math(panel);
+}
 /* PLAY */
 let photoURL='';
 function shuffle(q){const idx=q.choices.map((_,i)=>i).sort(()=>Math.random()-.5);return{...q,choices:idx.map(i=>q.choices[i]),answer:idx.indexOf(q.answer)}}
@@ -442,11 +486,20 @@ Answer in 2-5 short, clear, encouraging sentences at a grade ${me().grade} level
 }
 function treasure(){
   dive(game.steps.length+1,game.steps.length);$('#lid').setAttribute('d','M4 22 Q8 -8 40 4Z');$('#glowc').setAttribute('r',16);
-  const p=me();p.pearls+=got;p.solved++;save();drawPearls();sfx.win();
+  const p=me();const before=rank(p.pearls).name;p.pearls+=got;p.solved++;
+  {const now=new Date(),y=new Date();y.setDate(y.getDate()-1);const t=dayStr(now);if(p.lastDay!==t){p.days=p.lastDay===dayStr(y)?(p.days||0)+1:1;p.lastDay=t}
+   if(!/^Sample:/.test(game.problem))p.log=[{date:t,topic:game.topic,problem:game.problem,steps:game.done,finalAnswer:game.finalAnswer},...(p.log||[])].slice(0,40)}
+  save();drawPearls();sfx.win();
+  {const after=rank(p.pearls).name;setTimeout(()=>{if(after!==before){toast('Rank up! You’re now a '+after);buzz([40,60,40,60,120])}else if((p.days||0)>1)toast(p.days+'-day streak! Keep it going')},600)}
   screen();
   panel.append(el('p','kicker','Treasure reached'),el('h2',null,'Dive complete!'));
   const sc=el('div','score');[[got,'pearls'],[firsts+'/'+game.steps.length,'first try'],[best,'best streak']].forEach(([v,l])=>{const d=el('div');d.append(el('strong',null,v),el('span',null,l));sc.append(d)});
-  panel.append(sc,probCard(true),board(true));
+  {const r=rank(p.pearls);const rb=el('div');rb.style.display='grid';rb.style.gap='6px';
+   const lbl=el('div','top');lbl.append(el('strong',null,r.name),el('span','small',r.next?(r.next-p.pearls)+' pearls to '+r.nextName:'Top rank!'));
+   const bar=el('div','rankbar');const fill=el('i');fill.style.width='0%';bar.append(fill);rb.append(lbl,bar);
+   setTimeout(()=>{fill.style.width=(r.next?Math.round(100*(p.pearls-r.from)/(r.next-r.from)):100)+'%'},100);
+   sc.after?0:0;panel.append(sc,rb)}
+  panel.append(probCard(true),board(true));
   panel.append(el('p','small','Tip: copy the full solution into your notebook in your own words. That’s what makes it stick.'));
   if(game.bonus){
     const q=game.bonus;
@@ -459,7 +512,9 @@ function treasure(){
     panel.append(tiles,out);
     onKey=e=>{const i='ABCD'.indexOf(e.key.toUpperCase())>=0?'ABCD'.indexOf(e.key.toUpperCase()):'1234'.indexOf(e.key);if(i>=0&&tiles.children[i])pick(i,tiles.children[i])};
   }
-  const again=el('button','go','Scan another problem');again.onclick=start;panel.append(again);
+  const row=el('div','row');const again=el('button','go','Scan another problem');again.onclick=start;row.append(again);
+  if(sample&&!/^Sample:/.test(game.problem)){const pr=el('button','alt','Practice one like this');pr.onclick=()=>build(null,'','',null,game.problem);row.append(pr)}
+  panel.append(row);
   math(panel);
 }
 document.addEventListener('keydown',e=>{if(onKey&&!e.target.closest('input,textarea'))onKey(e)});
