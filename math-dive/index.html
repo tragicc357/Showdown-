@@ -150,6 +150,37 @@ input::placeholder,textarea::placeholder{color:#6f959b}
 .score strong{display:block;font-size:30px;font-weight:900;color:var(--glow);line-height:1.1}
 .score span{font-size:13px;color:var(--soft)}
 </style>
+<style>
+.pcard{display:flex;gap:12px;align-items:flex-start;background:var(--abyss);border-radius:18px;padding:12px;text-align:left;width:100%;min-height:0}
+.pcard .lbl{display:block;font-size:12px;color:var(--glow);font-weight:700;margin-bottom:2px}
+.pcard .t{font-size:17px;line-height:1.45}
+.pcard.clamp .t{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.thumb{width:88px;height:88px;flex:none;border-radius:12px;overflow:hidden;padding:0;min-height:0;border:2px solid var(--line);position:relative}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb::after{content:"Zoom";position:absolute;inset:auto 0 0 0;background:rgba(4,22,30,.75);font-size:11px;font-weight:700;padding:2px 0;text-align:center}
+.check{display:grid;gap:10px;background:var(--card);border-radius:18px;padding:14px}
+.check h3{font-size:18px}
+.kf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:520px){.kf{grid-template-columns:minmax(0,1fr)}}
+.kf>div{background:var(--card);border-radius:16px;padding:12px 14px}
+.kf h3{font-size:14px;color:var(--glow);margin-bottom:4px;font-weight:700}
+.kf ul{margin:0;padding-left:18px}
+.board{background-color:#fbf7ea;color:#1d2b30;border-radius:18px;padding:12px 18px 14px;background-image:linear-gradient(#e7e1cd 1px,transparent 1px);background-size:100% 32px;background-position:0 10px;line-height:32px}
+.board h3{color:#0a3443;font-size:17px;line-height:32px}
+.board ol{margin:0;padding-left:24px}
+.board li::marker{color:#ff5a5f;font-weight:800}
+.board small{color:#6b7a7e;font-size:13px;margin-right:6px}
+.board .fin{border-top:2px solid #ff5a5f;margin-top:6px;font-weight:700}
+.ask{display:grid;gap:10px;background:var(--card);border-radius:18px;padding:14px}
+.ask h3{font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);border-radius:99px;padding:6px 14px;min-height:40px;font-size:15px;font-weight:500}
+.chip:hover{border-color:var(--glow);color:var(--glow)}
+.askrow{display:flex;gap:8px}.askrow input{flex:1}
+.askrow button{background:var(--glow);color:#04161e;font-weight:800;padding:0 18px}
+.lb{position:fixed;inset:0;background:rgba(0,0,0,.88);display:grid;place-items:center;z-index:20;padding:16px;cursor:zoom-out}
+.lb img{max-width:100%;max-height:100%;border-radius:12px}
+</style>
 <section class="panel" id="panel" aria-live="polite">
   <p class="kicker">Homework, but make it a dive</p>
   <h2>Scan a problem. Solve it step by step.</h2>
@@ -204,7 +235,7 @@ function dive(l,n){
   $('#sub').style.top=(l>n?84:pos(l,n))+'%';
   document.querySelectorAll('.node').forEach((d,i)=>d.classList.toggle('on',i<l));
   $('#depth').textContent=(l>n?n*40+40:l*40)+' m';
-  $('#lvl').textContent=!n?'Ready to dive':l>n?'Treasure reached':l===0?'At the surface':'Level '+l+' of '+n;
+  $('#lvl').textContent=!n?'Ready to dive':l>n?'Treasure reached':l===0?'At the surface':l+' of '+n+' levels cleared';
 }
 function drawO2(){const o=$('#o2');o.hidden=!game;o.querySelectorAll('i').forEach((x,i)=>x.classList.toggle('out',i>=o2))}
 
@@ -278,12 +309,12 @@ ${typed?'The problem, typed by the student: '+typed:'The problem is in the attac
 Read the problem carefully. It may be an equation, an expression, a graph or diagram question, or a WORD PROBLEM. For a word problem, copy the full story into "problem", and make the first steps about understanding it: what the question is actually asking, which numbers and units matter (and any that don't), and turning the words into an equation or plan; then solve, and finish with a step that checks the answer makes sense in the story, with units. Break the solution into 3 to 7 small steps a grade-${p.grade} student can follow. Each step asks the student to choose the right next move or value, with 4 short choices: one correct and three tempting mistakes students really make. Talk like a friendly older student, not a little-kid teacher. Teach the idea, not just the answer.
 Write all math with \\( ... \\) for inline LaTeX. Write money as plain text like "$5" without LaTeX. Keep each question under 30 words and each choice under 15 words. For a word problem, make the bonus a new short word problem.
 Reply with ONLY JSON, no markdown:
-{"ok":true,"problem":"the problem as written","topic":"short topic name","bigIdea":"1-2 sentences on the key idea","steps":[{"title":"2-5 words","question":"what to figure out in this step","choices":["","","",""],"answer":0,"hint":"a nudge that does not give it away","why":"1-3 sentences explaining why the right choice is right"}],"finalAnswer":"the final answer with a one-line check","bonus":{"question":"a similar new problem with different numbers","choices":["","","",""],"answer":0,"why":"short explanation"}}
+{"ok":true,"problem":"the problem exactly as written (full text, math in LaTeX)","problemPlain":"the same problem in plain text with no LaTeX","know":["each given fact or number, short"],"find":"what the question wants us to find, in plain words","topic":"short topic name","bigIdea":"1-2 sentences on the key idea","steps":[{"title":"2-5 words","question":"what to figure out in this step","choices":["","","",""],"answer":0,"hint":"a nudge that does not give it away","why":"1-3 sentences explaining why the right choice is right"}],"finalAnswer":"the final answer with a one-line check","bonus":{"question":"a similar new problem with different numbers","choices":["","","",""],"answer":0,"why":"short explanation"}}
 "answer" is the 0-based index of the correct choice. Double-check every calculation.
 If the image has no readable math problem, reply {"ok":false,"message":"short friendly explanation of what to fix, like better lighting or a closer photo"}.`;
 }
 function loading(t){screen();const d=el('div','load');d.append(el('div','sonar'),el('h3',null,t),el('p','small','Scanning… this takes a few seconds'));panel.append(d)}
-async function build(img,which,typed){
+async function build(img,which,typed,keep){
   loading('Reading your problem');
   try{
     const opts={modelTier:'complex'};if(img)opts.images=[img];
@@ -293,38 +324,74 @@ async function build(img,which,typed){
     if(!g||g.ok===false)return fail((g&&g.message)||'Could not find a math problem there.');
     g.steps=(g.steps||[]).filter(s=>Array.isArray(s.choices)&&s.choices.length>=2&&s.choices[s.answer]!=null);
     if(!g.steps.length)return fail('That one was hard to break into steps. Try a closer photo or type it in.');
-    play(g);
+    g.read=true;play(g,img||keep);
   }catch(e){fail(e&&e.code==='rate_limited'?'Out of free dives for now. Try again later, or play a sample dive.':e&&e.code==='bad_key'?'The photo scanning key stopped working. A parent can fix it with the gear button up top.':e&&e.code==='not_granted'?'The problem reader is not set up.':'Something went wrong reading that. Try again, or type the problem.')}
 }
 function fail(m){screen();panel.append(el('p','kicker','Murky water'),el('h2',null,'Couldn’t read that one'),el('p','lead',m));if(lastErr)panel.append(el('p','small','Details: '+lastErr));lastErr='';const b=el('button','go','Try again');b.onclick=start;panel.append(b)}
 
 /* PLAY */
+let photoURL='';
 function shuffle(q){const idx=q.choices.map((_,i)=>i).sort(()=>Math.random()-.5);return{...q,choices:idx.map(i=>q.choices[i]),answer:idx.indexOf(q.answer)}}
-function play(g){
-  game={...g,steps:g.steps.map(shuffle),bonus:g.bonus&&g.bonus.choices?shuffle(g.bonus):null};
+function play(g,img){
+  if(img){try{photoURL&&URL.revokeObjectURL(photoURL)}catch(e){}photoURL=URL.createObjectURL(img)}else photoURL='';
+  game={...g,steps:g.steps.map(shuffle),bonus:g.bonus&&g.bonus.choices?shuffle(g.bonus):null,done:[],img};
   si=0;o2=3;got=0;streak=0;best=0;firsts=0;
   nodes(game.steps.length);dive(0,game.steps.length);drawO2();intro();
 }
-function probBox(){const b=el('div','prob');b.append('Problem',el('b',null,game.problem));return b}
+function zoom(){if(!photoURL)return;const o=el('div','lb');const im=el('img');im.src=photoURL;im.alt='Your photo';o.append(im);o.onclick=()=>o.remove();document.body.append(o)}
+function probCard(clamp){
+  const c=el(clamp?'button':'div','pcard'+(clamp?' clamp':''));
+  if(photoURL){const t=el('span','thumb');t.setAttribute('role','button');t.setAttribute('aria-label','Zoom photo');const im=el('img');im.src=photoURL;im.alt='';t.append(im);t.onclick=e=>{e.stopPropagation();zoom()};c.append(t)}
+  const w=el('span');w.append(el('span','lbl','Your problem'),el('span','t',game.problem));c.append(w);
+  if(clamp){c.setAttribute('aria-label','Show the whole problem');c.onclick=()=>c.classList.toggle('clamp')}
+  return c;
+}
+function plain(){return String(game.problemPlain||game.problem||'').replace(/\\\(|\\\)|\\\[|\\\]/g,'')}
 function intro(){
   screen();
-  panel.append(el('p','kicker',game.topic||'Math'),el('h2',null,game.steps.length+' levels to the treasure'),probBox());
+  panel.append(el('p','kicker',game.topic||'Math'),el('h2',null,'Here’s your problem'),probCard(false));
+  if(game.img||game.read){
+    const ck=el('div','check');ck.append(el('h3',null,'Did I read it right?'));
+    const r=el('div','row');const fx=el('button','alt','No, fix it');r.append(fx,el('span','small','Check the numbers and words match your page.'));ck.append(r);
+    fx.onclick=()=>{
+      const ta=el('textarea');ta.rows=4;ta.value=plain();
+      const rr=el('div','row');const rb=el('button','go','Redo with my fix');const cb=el('button','alt','Cancel');rr.append(rb,cb);
+      ck.replaceChildren(el('h3',null,'Fix the problem text'),ta,rr);ta.focus();
+      cb.onclick=intro;
+      rb.onclick=()=>{const v=ta.value.trim();if(!v)return;build(null,'',v,game.img)};
+    };
+    panel.append(ck);
+  }
+  if((game.know&&game.know.length)||game.find){
+    const kf=el('div','kf');
+    const k=el('div');k.append(el('h3',null,'What we know'));const ul=el('ul');(game.know||[]).forEach(x=>ul.append(el('li',null,x)));k.append(ul);
+    const f=el('div');f.append(el('h3',null,'What we need to find'),el('span',null,game.find||''));
+    kf.append(k,f);panel.append(kf);
+  }
   const f=el('div','fb info');f.append(el('h3',null,'The big idea'),el('span',null,game.bigIdea||''));panel.append(f);
-  panel.append(el('p','lead','Pick the right move at each level. First try = 3 pearls. Wrong picks cost oxygen, but you can’t lose the dive.'));
-  const b=el('button','go','Dive in');b.onclick=()=>{sfx.tap();step()};panel.append(b);math(panel);b.focus();
+  panel.append(el('p','lead',game.steps.length+' levels to the treasure. First try = 3 pearls. Wrong picks cost oxygen, but you can’t lose the dive.'));
+  const b=el('button','go','Looks right, dive in');b.onclick=()=>{sfx.tap();step()};panel.append(b);math(panel);
 }
 function bar(){const s=el('div','bar');game.steps.forEach((_,i)=>s.append(el('i',i<si?'on':i===si?'now':'')));return s}
+function board(final){
+  if(!game.done.length&&!final)return null;
+  const b=el('div','board');b.append(el('h3',null,final?'The full solution':'Your work so far'));
+  const ol=el('ol');game.done.forEach(d=>{const li=el('li');li.append(el('small',null,d.title),el('span',null,d.choice));ol.append(li)});b.append(ol);
+  if(final&&game.finalAnswer)b.append(el('div','fin',game.finalAnswer));
+  return b;
+}
 function step(){
   const q=game.steps[si];let tries=0,done=false;
   screen();
-  const top=el('div','top');top.append(el('p','kicker','Level '+(si+1)+' · '+(q.title||'')));
+  const top=el('div','top');top.append(el('p','kicker','Level '+(si+1)+' of '+game.steps.length+' · '+(q.title||'')));
   if(streak>1)top.append(el('span','streak',streak+' in a row'));
-  panel.append(bar(),top,el('p','q',q.question));
+  panel.append(bar(),top,probCard(true),el('p','q',q.question));
   const tiles=el('div','tiles');const fb=el('div');fb.style.display='grid';fb.style.gap='12px';
   const pick=(i,b)=>{
     if(done||b.disabled)return;
     if(i===q.answer){
       done=true;b.classList.add('yes');tiles.querySelectorAll('button').forEach(x=>x.disabled=true);
+      game.done.push({title:q.title||('Step '+(si+1)),choice:q.choices[q.answer]});
       const p=tries===0?3:1;got+=p;if(tries===0){streak++;firsts++;best=Math.max(best,streak)}else streak=0;
       sfx.good();burst(b);
       const f=el('div','fb good');f.append(el('h3',null,tries===0?(streak>2?streak+' in a row! +3 pearls':'Nailed it! +3 pearls'):'Got it. +1 pearl'),el('span',null,q.why||''));
@@ -343,19 +410,34 @@ function step(){
   };
   q.choices.forEach((c,i)=>{const b=el('button','tile');b.append(el('span','k','ABCD'[i]||i+1),el('span',null,c));b.onclick=()=>pick(i,b);tiles.append(b)});
   panel.append(tiles,fb);
-  const tools=el('div','tools');const hb=el('button','alt','Hint');const ab=el('button','alt','Explain it differently');const pb=el('button','alt','See problem');
-  hb.onclick=()=>{if(done)return;const f=el('div','fb hint');f.append(el('h3',null,'Hint'),el('span',null,q.hint||''));fb.replaceChildren(f);math(fb)};
-  ab.onclick=()=>another(q,fb,ab);
-  pb.onclick=()=>{const b=probBox();fb.replaceChildren(b);math(b)};
-  tools.append(hb);if(sample)tools.append(ab);tools.append(pb);
-  panel.append(tools,el('p','keys','Keyboard: A–D or 1–4 to answer, Enter to continue'));
-  onKey=e=>{const k=e.key.toUpperCase();const i='ABCD'.indexOf(k)>=0?'ABCD'.indexOf(k):'1234'.indexOf(k);if(i>=0&&tiles.children[i]&&!e.target.closest('input,textarea'))pick(i,tiles.children[i])};
+  /* help box */
+  const ask=el('div','ask');ask.append(el('h3',null,'Stuck? Ask about this step'));
+  const chips=el('div','chips');
+  const hint=el('button','chip','Give me a hint');hint.onclick=()=>{const f=el('div','fb hint');f.append(el('h3',null,'Hint'),el('span',null,q.hint||''));fb.replaceChildren(f);math(fb);f.scrollIntoView({behavior:'smooth',block:'nearest'})};
+  chips.append(hint);
+  if(sample){
+    [['Explain it differently','Can you explain this step a different way, with an everyday example or simpler numbers?'],['What is it asking?','I don’t understand what this step is asking me to do. What does it mean, in plain words?'],['Why this step?','Why do we need to do this step? How does it get us closer to the answer?']].forEach(([l,qq])=>{const c=el('button','chip',l);c.onclick=()=>askStep(q,qq,fb,c);chips.append(c)});
+    ask.append(chips);
+    const row=el('form','askrow');const inp=el('input');inp.type='text';inp.placeholder='Or type your own question…';inp.setAttribute('aria-label','Your question');const sb=el('button',null,'Ask');sb.type='submit';row.append(inp,sb);
+    row.onsubmit=e=>{e.preventDefault();const v=inp.value.trim();if(!v)return;askStep(q,v,fb,sb);inp.value=''};
+    ask.append(row);
+  }else ask.append(chips);
+  panel.append(ask);
+  const bd=board(false);if(bd)panel.append(bd);
+  panel.append(el('p','keys','Keyboard: A–D or 1–4 to answer, Enter to continue'));
+  onKey=e=>{const k=e.key.toUpperCase();const i='ABCD'.indexOf(k)>=0?'ABCD'.indexOf(k):'1234'.indexOf(k);if(i>=0&&tiles.children[i])pick(i,tiles.children[i])};
   math(panel);
 }
-async function another(q,fb,btn){
-  btn.disabled=true;const f=el('div','fb info');f.append(el('h3',null,'Another way to see it'),el('span',null,'Thinking…'));fb.replaceChildren(f);
-  try{const r=await sample(`A grade ${me().grade} student is stuck on one step of this math problem: ${game.problem}\nThe step: ${q.question}\nExplain the idea of this step a different way in 3-5 short sentences, using an everyday example, a picture-in-words or simpler numbers. Sound like a friendly older student. Do NOT reveal the answer to this step. Use \\( \\) for math. Plain text only.`,{modelTier:'default'});
-    f.lastChild.textContent=r.text.trim();math(f)}catch(e){f.lastChild.textContent='Couldn’t get another explanation right now.'}
+async function askStep(q,question,fb,btn){
+  btn.disabled=true;const f=el('div','fb info');f.append(el('h3',null,question.length<60?question:'Your question'),el('span',null,'Thinking…'));fb.replaceChildren(f);f.scrollIntoView({behavior:'smooth',block:'nearest'});
+  const so=game.done.map((d,i)=>(i+1)+'. '+d.title+': '+d.choice).join('\n')||'none yet';
+  try{const r=await sample(`You are a friendly tutor (like a helpful older student) helping a grade ${me().grade} student with ONE step of a math problem.
+Problem: ${game.problem}
+Steps already done: ${so}
+Current step: ${q.question}
+The student asks: "${question}"
+Answer in 2-5 short, clear, encouraging sentences at a grade ${me().grade} level, about THIS problem and its actual numbers. Help them understand, but do not say which choice is correct and do not give the final value of this step. Use \\( \\) for math. Plain text only.`,{modelTier:'default'});
+    f.lastChild.textContent=r.text.trim();math(f)}catch(e){f.lastChild.textContent='Couldn’t get an answer right now. Try the hint.'}
   btn.disabled=false;
 }
 function treasure(){
@@ -364,8 +446,8 @@ function treasure(){
   screen();
   panel.append(el('p','kicker','Treasure reached'),el('h2',null,'Dive complete!'));
   const sc=el('div','score');[[got,'pearls'],[firsts+'/'+game.steps.length,'first try'],[best,'best streak']].forEach(([v,l])=>{const d=el('div');d.append(el('strong',null,v),el('span',null,l));sc.append(d)});
-  panel.append(sc);
-  const f=el('div','fb good');f.append(el('h3',null,'Final answer'),el('span',null,game.finalAnswer||''));panel.append(f);
+  panel.append(sc,probCard(true),board(true));
+  panel.append(el('p','small','Tip: copy the full solution into your notebook in your own words. That’s what makes it stick.'));
   if(game.bonus){
     const q=game.bonus;
     panel.append(el('p','kicker','Bonus round · +5 pearls'),el('p','q','Now try one on your own: '+q.question));
@@ -383,14 +465,14 @@ function treasure(){
 document.addEventListener('keydown',e=>{if(onKey&&!e.target.closest('input,textarea'))onKey(e)});
 
 /* sample problems */
-const DEMO6={problem:'Sample: A recipe uses \\(\\frac{3}{4}\\) cup of sugar per batch. How much sugar for \\(2\\frac{1}{2}\\) batches?',topic:'Multiplying fractions',bigIdea:'“Per” and “of” usually mean multiply. Turn mixed numbers into improper fractions first.',
+const DEMO6={problem:'Sample: A recipe uses \\(\\frac{3}{4}\\) cup of sugar per batch. How much sugar for \\(2\\frac{1}{2}\\) batches?',topic:'Multiplying fractions',know:['1 batch uses \\(\\frac34\\) cup of sugar','We are making \\(2\\frac12\\) batches'],find:'Total cups of sugar needed',bigIdea:'“Per” and “of” usually mean multiply. Turn mixed numbers into improper fractions first.',
 steps:[{title:'Pick the operation',question:'What do we need to calculate?',choices:['\\(\\frac34 \\times 2\\frac12\\)','\\(\\frac34 + 2\\frac12\\)','\\(2\\frac12 \\div \\frac34\\)','\\(2\\frac12 - \\frac34\\)'],answer:0,hint:'Each batch needs the same amount. Same amount, many times…',why:'We need \\(\\frac34\\) cup two and a half times, so multiply.'},
 {title:'Fix the mixed number',question:'Write \\(2\\frac12\\) as an improper fraction.',choices:['\\(\\frac52\\)','\\(\\frac32\\)','\\(\\frac{21}{2}\\)','\\(\\frac{12}{2}\\)'],answer:0,hint:'2 wholes is how many halves? Then add the extra half.',why:'2 wholes = \\(\\frac42\\), plus \\(\\frac12\\) = \\(\\frac52\\).'},
 {title:'Multiply across',question:'What is \\(\\frac34 \\times \\frac52\\)?',choices:['\\(\\frac{15}{8}\\)','\\(\\frac{8}{6}\\)','\\(\\frac{15}{6}\\)','\\(\\frac{6}{10}\\)'],answer:0,hint:'Top × top, bottom × bottom.',why:'\\(3\\times5=15\\) and \\(4\\times2=8\\), so \\(\\frac{15}{8}\\).'},
 {title:'Make it readable',question:'Write \\(\\frac{15}{8}\\) as a mixed number.',choices:['\\(1\\frac78\\)','\\(1\\frac58\\)','\\(2\\frac18\\)','\\(1\\frac{7}{15}\\)'],answer:0,hint:'How many whole 8s fit in 15? What’s left over?',why:'One 8 fits in 15 with 7 left: \\(1\\frac78\\).'}],
 finalAnswer:'\\(1\\frac78\\) cups. Check: a bit under 2 cups makes sense, since \\(\\frac34\\) is under 1 and we have 2.5 batches.',
 bonus:{question:'A plant grows \\(\\frac23\\) inch per week. How much in \\(4\\frac12\\) weeks?',choices:['3 inches','\\(2\\frac13\\) inches','\\(6\\frac34\\) inches','\\(3\\frac12\\) inches'],answer:0,why:'\\(\\frac23\\times\\frac92=\\frac{18}{6}=3\\) inches.'}};
-const DEMO10={problem:'Sample: Solve \\(x^2 - 5x + 6 = 0\\).',topic:'Factoring quadratics',bigIdea:'If two things multiply to zero, one of them has to be zero. Factor first, then set each factor to zero.',
+const DEMO10={problem:'Sample: Solve \\(x^2 - 5x + 6 = 0\\).',topic:'Factoring quadratics',know:['\\(x^2 - 5x + 6 = 0\\)','The left side is a quadratic'],find:'Every value of \\(x\\) that makes the equation true',bigIdea:'If two things multiply to zero, one of them has to be zero. Factor first, then set each factor to zero.',
 steps:[{title:'Find the pair',question:'Which two numbers multiply to \\(6\\) and add to \\(-5\\)?',choices:['\\(-2\\) and \\(-3\\)','\\(2\\) and \\(3\\)','\\(-1\\) and \\(-6\\)','\\(-2\\) and \\(3\\)'],answer:0,hint:'Positive product, negative sum. What does that say about both signs?',why:'\\((-2)(-3)=6\\) and \\(-2+(-3)=-5\\).'},
 {title:'Write the factors',question:'So the equation factors as…',choices:['\\((x-2)(x-3)=0\\)','\\((x+2)(x+3)=0\\)','\\((x-2)(x+3)=0\\)','\\((x-1)(x-6)=0\\)'],answer:0,hint:'Each number from the pair goes in a factor as \\(x + \\text{number}\\).',why:'\\(x+(-2)\\) and \\(x+(-3)\\) give \\((x-2)(x-3)\\). FOIL it to check.'},
 {title:'Zero product rule',question:'What are the solutions?',choices:['\\(x=2\\) or \\(x=3\\)','\\(x=-2\\) or \\(x=-3\\)','\\(x=6\\)','\\(x=5\\)'],answer:0,hint:'What value makes \\(x-2\\) equal zero?',why:'\\(x-2=0\\) gives \\(x=2\\); \\(x-3=0\\) gives \\(x=3\\).'}],
