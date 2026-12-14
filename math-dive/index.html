@@ -227,11 +227,11 @@ function start(){
   /* scan */
   const inp=el('input');inp.type='file';inp.accept='image/*';inp.setAttribute('capture','environment');inp.hidden=true;
   const scan=el('label','scan');
-  scan.innerHTML='<span class="cam"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><strong>Scan a problem</strong><span class="small">Take a photo or choose one from your pictures</span>';
+  scan.innerHTML='<span class="cam"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><strong>Scan a problem</strong><span class="small">Equations, graphs or word problems. Take a photo or choose one from your pictures</span>';
   scan.prepend(inp);
   inp.onchange=async()=>{const f=inp.files[0];if(!f)return;photo=await shrink(f);confirmShot()};
   panel.append(scan,el('div','sep','or'));
-  const typed=el('textarea');typed.rows=2;typed.placeholder='Type the problem, like 3/4 × 2 1/2 or solve x² − 5x + 6 = 0';
+  const typed=el('textarea');typed.rows=4;typed.placeholder='Type or paste any problem, including word problems. Example: A phone plan costs $25 a month plus $0.10 per text. Maya paid $38. How many texts did she send?';
   const tgo=el('button','alt','Dive with typed problem');
   const msg=el('p','err');
   tgo.onclick=()=>{if(!typed.value.trim()){msg.textContent='Type a problem first.';typed.focus();return}go(null,'',typed.value.trim(),msg)};
@@ -275,8 +275,8 @@ function promptFor(which,typed){
   const p=me();
   return `You are a patient math tutor turning ONE homework problem into a step-by-step game for a student in grade ${p.grade}.
 ${typed?'The problem, typed by the student: '+typed:'The problem is in the attached photo.'+(which?' The student wants problem number '+which+'.':' If there are several, use the first clear one.')}
-Read the problem carefully. Break the solution into 3 to 6 small steps a grade-${p.grade} student can follow. Each step asks the student to choose the right next move or value, with 4 short choices: one correct and three tempting mistakes students really make. Talk like a friendly older student, not a little-kid teacher. Teach the idea, not just the answer.
-Write all math with \\( ... \\) for inline LaTeX. Write money as plain text like "$5" without LaTeX. Keep each question under 25 words and each choice under 12 words.
+Read the problem carefully. It may be an equation, an expression, a graph or diagram question, or a WORD PROBLEM. For a word problem, copy the full story into "problem", and make the first steps about understanding it: what the question is actually asking, which numbers and units matter (and any that don't), and turning the words into an equation or plan; then solve, and finish with a step that checks the answer makes sense in the story, with units. Break the solution into 3 to 7 small steps a grade-${p.grade} student can follow. Each step asks the student to choose the right next move or value, with 4 short choices: one correct and three tempting mistakes students really make. Talk like a friendly older student, not a little-kid teacher. Teach the idea, not just the answer.
+Write all math with \\( ... \\) for inline LaTeX. Write money as plain text like "$5" without LaTeX. Keep each question under 30 words and each choice under 15 words. For a word problem, make the bonus a new short word problem.
 Reply with ONLY JSON, no markdown:
 {"ok":true,"problem":"the problem as written","topic":"short topic name","bigIdea":"1-2 sentences on the key idea","steps":[{"title":"2-5 words","question":"what to figure out in this step","choices":["","","",""],"answer":0,"hint":"a nudge that does not give it away","why":"1-3 sentences explaining why the right choice is right"}],"finalAnswer":"the final answer with a one-line check","bonus":{"question":"a similar new problem with different numbers","choices":["","","",""],"answer":0,"why":"short explanation"}}
 "answer" is the 0-based index of the correct choice. Double-check every calculation.
@@ -296,7 +296,7 @@ async function build(img,which,typed){
     play(g);
   }catch(e){fail(e&&e.code==='rate_limited'?'Out of free dives for now. Try again later, or play a sample dive.':e&&e.code==='bad_key'?'The photo scanning key stopped working. A parent can fix it with the gear button up top.':e&&e.code==='not_granted'?'The problem reader is not set up.':'Something went wrong reading that. Try again, or type the problem.')}
 }
-function fail(m){screen();panel.append(el('p','kicker','Murky water'),el('h2',null,'Couldn’t read that one'),el('p','lead',m));const b=el('button','go','Try again');b.onclick=start;panel.append(b)}
+function fail(m){screen();panel.append(el('p','kicker','Murky water'),el('h2',null,'Couldn’t read that one'),el('p','lead',m));if(lastErr)panel.append(el('p','small','Details: '+lastErr));lastErr='';const b=el('button','go','Try again');b.onclick=start;panel.append(b)}
 
 /* PLAY */
 function shuffle(q){const idx=q.choices.map((_,i)=>i).sort(()=>Math.random()-.5);return{...q,choices:idx.map(i=>q.choices[i]),answer:idx.indexOf(q.answer)}}
@@ -402,7 +402,8 @@ bonus:{question:'Solve \\(x^2 + x - 12 = 0\\).',choices:['\\(x=3\\) or \\(x=-4\\
    the browser with a key the parent saves on each device (Settings gear).
    The key is never stored in this file or the repo. */
 const KKEY='mathdive.gemini',MKEY='mathdive.model';
-const MODELS=['gemini-2.5-flash','gemini-flash-latest','gemini-2.0-flash'];
+const MODELS=['gemini-3.8-flash','gemini-3.6-flash','gemini-3-flash-preview','gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-2.5-flash-lite','gemini-flash-latest'];
+let lastErr='';
 const getKey=()=>{try{return localStorage.getItem(KKEY)||''}catch(e){return ''}};
 const setKey=k=>{try{k?localStorage.setItem(KKEY,k):localStorage.removeItem(KKEY)}catch(e){}};
 const toB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(b)});
@@ -414,22 +415,29 @@ async function gemini(prompt,opts={},key=getKey()){
   const body={contents:[{role:'user',parts}],generationConfig:opts.json?{responseMimeType:'application/json',temperature:.2}:{temperature:.5}};
   let saved='';try{saved=localStorage.getItem(MKEY)||''}catch(e){}
   const list=[...new Set([saved,...MODELS].filter(Boolean))];
+  let limited=false;
   for(const m of list){
-    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-    if(r.status===404)continue;
-    if(r.status===429)throw{code:'rate_limited'};
-    if(r.status===400||r.status===401||r.status===403){let t='';try{t=await r.text()}catch(e){}throw{code:/key/i.test(t)?'bad_key':'error'}}
-    if(!r.ok)throw{code:'error'};
-    try{localStorage.setItem(MKEY,m)}catch(e){}
-    const j=await r.json();
-    const text=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).filter(x=>!x.thought).map(x=>x.text||'').join('');
-    if(!text)throw{code:'error'};
-    return{text};
+    let r;
+    try{r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}
+    catch(e){lastErr='Network error: '+(e&&e.message||e);throw{code:'error'}}
+    if(r.ok){
+      const j=await r.json();
+      const text=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).filter(x=>!x.thought).map(x=>x.text||'').join('');
+      if(!text){lastErr=m+': empty reply ('+((j.candidates&&j.candidates[0]&&j.candidates[0].finishReason)||(j.promptFeedback&&j.promptFeedback.blockReason)||'unknown')+')';continue}
+      try{localStorage.setItem(MKEY,m)}catch(e){}
+      return{text};
+    }
+    let t='';try{t=await r.text()}catch(e){}
+    let msg=t;try{msg=JSON.parse(t).error.message}catch(e){}
+    lastErr=m+' → '+r.status+': '+String(msg).slice(0,160);
+    if(/api key|API_KEY/i.test(msg)&&(r.status===400||r.status===401||r.status===403))throw{code:'bad_key'};
+    if(r.status===429)limited=true;
+    if(saved===m){try{localStorage.removeItem(MKEY)}catch(e){}}
   }
-  throw{code:'error'};
+  throw{code:limited?'rate_limited':'error'};
 }
 const ask=(p,o)=>gemini(p,o);
-ask.json=async(p,o)=>{const r=await gemini(p,{...o,json:true});const t=r.text;return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))};
+ask.json=async(p,o)=>{const r=await gemini(p,{...o,json:true});const t=r.text;try{return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}catch(e){lastErr='Reply was not valid JSON: '+t.slice(0,120);throw{code:'error'}}};
 function enableAI(){if(getKey()){sample=ask;imgOK=true}else{sample=null;imgOK=false}}
 
 function settings(){
@@ -447,7 +455,7 @@ function settings(){
   sv.onclick=async()=>{const v=k.value.trim();if(!v){msg.textContent='Paste a key first.';return}
     sv.disabled=true;msg.className='small';msg.textContent='Testing…';
     try{await gemini('Reply with the single word: ok',{},v);setKey(v);enableAI();msg.textContent='It works. Photo scanning is on for this device.';share.hidden=false}
-    catch(e){msg.className='err';msg.textContent=e.code==='bad_key'?'That key didn’t work. Copy it again and paste the whole thing.':e.code==='rate_limited'?'The key works, but the free limit is used up for now. Try later.':'Couldn’t reach Google. Check the internet connection and try again.';if(e.code==='rate_limited'){setKey(v);enableAI()}}
+    catch(e){msg.className='err';msg.textContent=e.code==='bad_key'?'That key didn’t work. Copy it again and paste the whole thing.':e.code==='rate_limited'?'The key works, but the free limit is used up for now. Try later.':'Couldn’t get an answer from Google. '+(lastErr?'Details: '+lastErr:'Check the internet connection and try again.');if(e.code==='rate_limited'){setKey(v);enableAI()}}
     sv.disabled=false};
   rm.onclick=()=>{setKey('');enableAI();settings()};
   bk.onclick=start;
