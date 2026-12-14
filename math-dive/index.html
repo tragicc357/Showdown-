@@ -446,8 +446,8 @@ function settings(){
   panel.append(el('p','kicker','For parents'),el('h2',null,has?'Photo scanning is on':'Turn on photo scanning'));
   panel.append(el('p','lead','Math Dive reads photos with Google’s free Gemini AI. You need a free key from a Google account. No credit card, and it can’t charge you.'));
   const ol=el('ol');ol.style.margin='0';ol.style.paddingLeft='22px';ol.style.display='grid';ol.style.gap='6px';
-  const li1=el('li');li1.append('Open ');const a=el('a',null,'aistudio.google.com/apikey');a.href='https://aistudio.google.com/apikey';a.target='_blank';a.rel='noopener';a.style.color='var(--glow)';li1.append(a,' and sign in with a Google account.');
-  ol.append(li1,el('li',null,'Tap “Create API key” and copy it.'),el('li',null,'Paste it below and tap Save.'));
+  const li1=el('li');li1.append('Open ');const a=el('a',null,'aistudio.google.com/apikey');a.href='https://aistudio.google.com/apikey';a.target='_blank';a.rel='noopener';a.style.color='var(--glow)';li1.append(a,' and sign in with YOUR (a parent’s) Google account. Google doesn’t allow kids’ accounts here.');
+  ol.append(li1,el('li',null,'Tap “Create API key” and copy it.'),el('li',null,'Paste it below and tap Save and test.'),el('li',null,'Tap Copy setup link and text it to each kid’s device. They never sign in to anything.'));
   panel.append(ol);
   const k=el('input');k.type='text';k.placeholder='Paste your key (starts with AIza…)';k.autocomplete='off';k.spellcheck=false;if(has)k.value=getKey();
   const msg=el('p','small');
