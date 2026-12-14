@@ -200,6 +200,19 @@ input::placeholder,textarea::placeholder{color:#6f959b}
 .logi strong{color:var(--glow);font-size:14px}.logi .t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.logi small{color:var(--soft)}
 .rankbar{height:10px;border-radius:9px;background:var(--abyss);overflow:hidden}.rankbar i{display:block;height:100%;background:var(--glow);border-radius:9px;transition:width 1s}
 </style>
+<style>
+.vis{background:var(--abyss);border-radius:18px;padding:12px;display:grid;gap:6px;animation:up .4s ease-out}
+.vis svg{width:100%;height:auto;display:block;max-height:340px}
+.vis .cap{font-size:14px;color:var(--soft);margin:0}
+.vis .lbl{font-size:12px;color:var(--glow);font-weight:700}
+.vtable{border-collapse:collapse;width:100%;font-size:16px}.vtable th,.vtable td{border:1px solid var(--line);padding:6px 10px;text-align:center}.vtable th{color:var(--glow);font-weight:700}
+.hunt{background:var(--abyss);border-radius:18px;padding:14px 16px;font-size:19px;line-height:2.2}
+.w{min-height:0;border-radius:8px;padding:2px 4px;font-size:inherit;line-height:1.3;font-weight:400}
+.w:hover{background:rgba(94,230,208,.14)}
+.w.hit{background:var(--glow);color:#04161e;font-weight:700}
+.w.miss{background:rgba(255,90,95,.4);animation:shake .3s}
+.meter{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700}
+</style>
 <section class="panel" id="panel" aria-live="polite">
   <p class="kicker">Homework, but make it a dive</p>
   <h2>Scan a problem. Solve it step by step.</h2>
@@ -331,8 +344,15 @@ ${similar?'Make up ONE new practice problem of the same type and difficulty as t
 Read the problem carefully. It may be an equation, an expression, a graph or diagram question, or a WORD PROBLEM. For a word problem, copy the full story into "problem", and make the first steps about understanding it: what the question is actually asking, which numbers and units matter (and any that don't), and turning the words into an equation or plan; then solve, and finish with a step that checks the answer makes sense in the story, with units. Break the solution into 3 to 7 small steps a grade-${p.grade} student can follow. Each step asks the student to choose the right next move or value, with 4 short choices: one correct and three tempting mistakes students really make. Talk like a friendly older student, not a little-kid teacher. Teach the idea, not just the answer.
 Write all math with \\( ... \\) for inline LaTeX. Write money as plain text like "$5" without LaTeX. Keep each question under 30 words and each choice under 15 words. For a word problem, make the bonus a new short word problem.
 Reply with ONLY JSON, no markdown:
-{"ok":true,"problem":"the problem exactly as written (full text, math in LaTeX)","problemPlain":"the same problem in plain text with no LaTeX","know":["each given fact or number, short"],"find":"what the question wants us to find, in plain words","topic":"short topic name","bigIdea":"1-2 sentences on the key idea","steps":[{"title":"2-5 words","question":"what to figure out in this step","choices":["","","",""],"answer":0,"hint":"a nudge that does not give it away","why":"1-3 sentences explaining why the right choice is right"}],"finalAnswer":"the final answer with a one-line check","bonus":{"question":"a similar new problem with different numbers","choices":["","","",""],"answer":0,"why":"short explanation"}}
-"answer" is the 0-based index of the correct choice. Double-check every calculation.
+{"ok":true,"problem":"the problem exactly as written (full text, math in LaTeX)","problemPlain":"the same problem in plain text with no LaTeX","know":["each given fact or number, short"],"find":"what the question wants us to find, in plain words","topic":"short topic name","bigIdea":"1-2 sentences on the key idea","clues":["for word problems only: up to 6 SHORT phrases copied word-for-word from the problem that hold the info needed (numbers with their units/meaning); [] otherwise"],"steps":[{"title":"2-5 words","question":"what to figure out in this step","choices":["","","",""],"answer":0,"hint":"a nudge that does not give it away","why":"1-3 sentences explaining why the right choice is right","visual":null}],"finalAnswer":"the final answer with a one-line check","bonus":{"question":"a similar new problem with different numbers","choices":["","","",""],"answer":0,"why":"short explanation"}}
+"answer" is the 0-based index of the correct choice.
+"visual" is a picture that helps the student SEE this step, using the problem's real numbers. Give one for most steps; use null only when no picture helps. It must never show this step's answer. Use plain text (no LaTeX) inside visuals. Pick ONE type:
+{"type":"balance","left":"2x + 3","right":"11","caption":"short"}  (equations: both sides of the = on a balance scale)
+{"type":"numberline","min":0,"max":10,"step":1,"points":[{"value":3,"label":"start"}],"jump":{"from":3,"to":7,"label":"+4"},"caption":"short"}
+{"type":"fractions","bars":[{"label":"1 batch","parts":4,"shaded":3}],"caption":"short"}  (up to 5 bars, parts <= 12)
+{"type":"tape","total":"38","segments":[{"label":"monthly fee","value":"25","size":25},{"label":"texts","value":"?","size":13}],"caption":"short"}  (bar model for word problems; size = relative width)
+{"type":"graph","xmin":-6,"xmax":6,"ymin":-6,"ymax":6,"points":[{"x":2,"y":3,"label":"A"}],"lines":[{"m":2,"b":1,"label":"y = 2x + 1"}],"parabolas":[{"a":1,"b":0,"c":-4,"label":"y = x² − 4"}],"caption":"short"}
+{"type":"table","headers":["x","y"],"rows":[["1","3"],["2","5"]],"caption":"short"} Double-check every calculation.
 If the image has no readable math problem, reply {"ok":false,"message":"short friendly explanation of what to fix, like better lighting or a closer photo"}.`;
 }
 function loading(t){screen();const d=el('div','load');d.append(el('div','sonar'),el('h3',null,t),el('p','small','Scanning… this takes a few seconds'));panel.append(d)}
@@ -351,6 +371,108 @@ async function build(img,which,typed,keep,similar){
 }
 function fail(m){screen();panel.append(el('p','kicker','Murky water'),el('h2',null,'Couldn’t read that one'),el('p','lead',m));if(lastErr)panel.append(el('p','small','Details: '+lastErr));lastErr='';const b=el('button','go','Try again');b.onclick=start;panel.append(b)}
 
+/* visuals */
+const NS='http://www.w3.org/2000/svg';
+function sv(tag,at,text){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);if(text!=null)e.textContent=String(text);return e}
+const nm=x=>{const v=parseFloat(x);return isFinite(v)?v:0};
+const fmt=x=>{const r=Math.round(x*1000)/1000;return String(r)};
+function visual(v){
+  if(!v||typeof v!=='object'||!v.type)return null;
+  try{
+    const wrap=el('div','vis');let svg=null;const T={fill:'#eef9f8','font-family':'Rubik,sans-serif'};
+    if(v.type==='balance'){
+      svg=sv('svg',{viewBox:'0 0 360 160',role:'img','aria-label':'Balance: '+v.left+' equals '+v.right});
+      svg.append(sv('path',{d:'M180 34 V132 M146 140 H214',stroke:'#9fc6cc','stroke-width':5,'stroke-linecap':'round',fill:'none'}));
+      svg.append(sv('circle',{cx:180,cy:34,r:7,fill:'#ff5a5f'}));
+      svg.append(sv('line',{x1:44,y1:34,x2:316,y2:34,stroke:'#ffe2b0','stroke-width':7,'stroke-linecap':'round'}));
+      [[84,v.left],[276,v.right]].forEach(([x,t])=>{
+        svg.append(sv('path',{d:`M${x} 34 L${x-54} 96 M${x} 34 L${x+54} 96`,stroke:'#9fc6cc','stroke-width':1.5}));
+        svg.append(sv('rect',{x:x-66,y:96,width:132,height:12,rx:6,fill:'#ffe2b0'}));
+        const tx=sv('text',{x,y:86,'text-anchor':'middle','font-size':String(t).length>10?15:20,'font-weight':700,...T},String(t??'').slice(0,22));svg.append(tx)});
+      svg.append(sv('text',{x:180,y:72,'text-anchor':'middle','font-size':22,'font-weight':900,fill:'#5ee6d0'},'='));
+    }else if(v.type==='numberline'){
+      let min=nm(v.min),max=nm(v.max);if(!(max>min))max=min+10;
+      let st=nm(v.step);if(!(st>0)||(max-min)/st>40)st=Math.pow(10,Math.floor(Math.log10((max-min)/10||1)));
+      const X=x=>24+312*(x-min)/(max-min);
+      svg=sv('svg',{viewBox:'0 0 360 120',role:'img','aria-label':'Number line'});
+      svg.append(sv('line',{x1:14,y1:80,x2:346,y2:80,stroke:'#9fc6cc','stroke-width':3,'stroke-linecap':'round'}));
+      const n=Math.round((max-min)/st),every=n>12?Math.ceil(n/12):1;
+      for(let i=0;i<=n;i++){const t=min+i*st;svg.append(sv('line',{x1:X(t),y1:72,x2:X(t),y2:88,stroke:'#9fc6cc','stroke-width':i%every?1:2}));if(i%every===0)svg.append(sv('text',{x:X(t),y:106,'text-anchor':'middle','font-size':12,...T},fmt(t)))}
+      if(v.jump&&isFinite(parseFloat(v.jump.from))&&isFinite(parseFloat(v.jump.to))){const a=X(nm(v.jump.from)),b=X(nm(v.jump.to)),m=(a+b)/2;
+        svg.append(sv('path',{d:`M${a} 76 Q${m} 18 ${b} 76`,stroke:'#ffe2b0','stroke-width':2.5,fill:'none','stroke-dasharray':'5 4'}));
+        svg.append(sv('path',{d:`M${b} 76 l${a<b?-8:8} -8 l${a<b?2:-2} 9z`,fill:'#ffe2b0'}));
+        if(v.jump.label)svg.append(sv('text',{x:m,y:38,'text-anchor':'middle','font-size':15,'font-weight':700,fill:'#ffe2b0'},v.jump.label))}
+      (v.points||[]).slice(0,6).forEach(pt=>{const x=X(nm(pt.value));svg.append(sv('circle',{cx:x,cy:80,r:7,fill:'#ff5a5f',stroke:'#04161e','stroke-width':2}));if(pt.label)svg.append(sv('text',{x,y:60,'text-anchor':'middle','font-size':13,'font-weight':700,fill:'#ff9a9d'},pt.label))});
+    }else if(v.type==='fractions'){
+      const bars=(v.bars||[]).slice(0,5);const H=bars.length*44+8;
+      svg=sv('svg',{viewBox:`0 0 360 ${H}`,role:'img','aria-label':'Fraction bars'});
+      bars.forEach((b,r)=>{const parts=Math.max(1,Math.min(12,Math.round(nm(b.parts)))),sh=Math.max(0,Math.min(parts,Math.round(nm(b.shaded))));const y=8+r*44,w=196/parts;
+        svg.append(sv('text',{x:0,y:y+22,'font-size':13,...T},String(b.label??'').slice(0,14)));
+        for(let i=0;i<parts;i++)svg.append(sv('rect',{x:116+i*w,y,width:w-2,height:32,rx:4,fill:i<sh?'#5ee6d0':'#12495c',stroke:'#04161e'}));
+        svg.append(sv('text',{x:360,y:y+21,'text-anchor':'end','font-size':14,'font-weight':800,fill:'#5ee6d0'},sh+'/'+parts))});
+    }else if(v.type==='tape'){
+      const seg=(v.segments||[]).slice(0,6);const tot=seg.reduce((a,b)=>a+Math.max(.5,nm(b.size)||1),0)||1;let x=12;
+      svg=sv('svg',{viewBox:'0 0 360 150',role:'img','aria-label':'Bar model'});
+      if(v.total!=null){svg.append(sv('path',{d:'M12 40 V30 H348 V40',stroke:'#ffe2b0','stroke-width':2,fill:'none'}));svg.append(sv('text',{x:180,y:22,'text-anchor':'middle','font-size':15,'font-weight':700,fill:'#ffe2b0'},'Total: '+v.total))}
+      const C=['#5ee6d0','#ffb86b','#c3a6ff','#ff8fa3','#9fc6cc','#ffe2b0'];
+      seg.forEach((g,i)=>{const w=336*Math.max(.5,nm(g.size)||1)/tot;const unk=String(g.value).trim()==='?';
+        svg.append(sv('rect',{x:x+1,y:48,width:w-2,height:44,rx:6,fill:unk?'#12495c':C[i%6],stroke:unk?'#ff5a5f':'none','stroke-width':2,'stroke-dasharray':unk?'6 4':''}));
+        svg.append(sv('text',{x:x+w/2,y:76,'text-anchor':'middle','font-size':16,'font-weight':800,fill:unk?'#ff9a9d':'#04161e'},String(g.value??'').slice(0,10)));
+        svg.append(sv('text',{x:x+w/2,y:112,'text-anchor':'middle','font-size':12,...T},String(g.label??'').slice(0,18)));x+=w});
+    }else if(v.type==='graph'){
+      let x0=nm(v.xmin),x1=nm(v.xmax),y0=nm(v.ymin),y1=nm(v.ymax);if(!(x1>x0)){x0=-6;x1=6}if(!(y1>y0)){y0=-6;y1=6}
+      const P=24,S=300,X=x=>P+S*(x-x0)/(x1-x0),Y=y=>P+S*(y1-y)/(y1-y0);
+      svg=sv('svg',{viewBox:'0 0 348 348',role:'img','aria-label':'Graph'});
+      const cl='c'+Math.random().toString(36).slice(2,7);const d=sv('defs');const cp=sv('clipPath',{id:cl});cp.append(sv('rect',{x:P,y:P,width:S,height:S}));d.append(cp);svg.append(d);
+      const sx=Math.max(1,Math.ceil((x1-x0)/20)),sy=Math.max(1,Math.ceil((y1-y0)/20));
+      for(let t=Math.ceil(x0);t<=x1;t++)if(t%sx===0)svg.append(sv('line',{x1:X(t),y1:P,x2:X(t),y2:P+S,stroke:'rgba(255,255,255,.08)'}));
+      for(let t=Math.ceil(y0);t<=y1;t++)if(t%sy===0)svg.append(sv('line',{x1:P,y1:Y(t),x2:P+S,y2:Y(t),stroke:'rgba(255,255,255,.08)'}));
+      if(y0<=0&&y1>=0)svg.append(sv('line',{x1:P,y1:Y(0),x2:P+S,y2:Y(0),stroke:'#9fc6cc','stroke-width':2}));
+      if(x0<=0&&x1>=0)svg.append(sv('line',{x1:X(0),y1:P,x2:X(0),y2:P+S,stroke:'#9fc6cc','stroke-width':2}));
+      for(let t=Math.ceil(x0);t<=x1;t++)if(t&&t%(sx*2)===0)svg.append(sv('text',{x:X(t),y:Math.min(P+S-4,Math.max(P+12,Y(0)+14)),'text-anchor':'middle','font-size':10,fill:'#9fc6cc'},t));
+      for(let t=Math.ceil(y0);t<=y1;t++)if(t&&t%(sy*2)===0)svg.append(sv('text',{x:Math.min(P+S-6,Math.max(P+10,X(0)-6)),y:Y(t)+4,'text-anchor':'end','font-size':10,fill:'#9fc6cc'},t));
+      const g=sv('g',{'clip-path':`url(#${cl})`});svg.append(g);const C=['#ffb86b','#c3a6ff','#ff8fa3'];let ci=0;
+      (v.lines||[]).slice(0,3).forEach(l=>{const m=nm(l.m),b=nm(l.b);const c=C[ci++%3];g.append(sv('line',{x1:X(x0),y1:Y(m*x0+b),x2:X(x1),y2:Y(m*x1+b),stroke:c,'stroke-width':3}));if(l.label){const lx=x0+(x1-x0)*.78;g.append(sv('text',{x:X(lx),y:Y(m*lx+b)-8,'font-size':13,'font-weight':700,fill:c},l.label))}});
+      (v.parabolas||[]).slice(0,2).forEach(q=>{const a=nm(q.a),b=nm(q.b),c=nm(q.c);const col=C[ci++%3];let d='';for(let i=0;i<=120;i++){const x=x0+(x1-x0)*i/120;d+=(i?'L':'M')+X(x).toFixed(1)+' '+Y(a*x*x+b*x+c).toFixed(1)}g.append(sv('path',{d,stroke:col,'stroke-width':3,fill:'none'}));if(q.label)g.append(sv('text',{x:P+6,y:P+16,'font-size':13,'font-weight':700,fill:col},q.label))});
+      (v.points||[]).slice(0,8).forEach(pt=>{const x=X(nm(pt.x)),y=Y(nm(pt.y));g.append(sv('circle',{cx:x,cy:y,r:6,fill:'#ff5a5f',stroke:'#04161e','stroke-width':2}));if(pt.label)g.append(sv('text',{x:x+9,y:y-8,'font-size':13,'font-weight':700,fill:'#ff9a9d'},pt.label))});
+    }else if(v.type==='table'){
+      const t=el('table','vtable');const tr=el('tr');(v.headers||[]).slice(0,6).forEach(h=>tr.append(el('th',null,h)));t.append(tr);
+      (v.rows||[]).slice(0,10).forEach(r=>{const row=el('tr');(r||[]).slice(0,6).forEach(c=>row.append(el('td',null,c)));t.append(row)});
+      wrap.append(el('span','lbl','Picture it'),t);if(v.caption)wrap.append(el('p','cap',v.caption));return wrap;
+    }else return null;
+    wrap.append(el('span','lbl','Picture it'),svg);if(v.caption)wrap.append(el('p','cap',v.caption));
+    return wrap;
+  }catch(e){return null}
+}
+/* clue hunt (word problems) */
+const STOP=new Set('a an the of is in to and for on at he she it how what many much did does do her his they was are be by with if that this has had have will can'.split(' '));
+const norm=w=>w.toLowerCase().replace(/^[("'“‘]+/,'').replace(/[.,!?;:"'”’)]+$/,'');
+function clueHunt(){
+  const targets=new Set();(game.clues||[]).forEach(c=>String(c).split(/\s+/).forEach(w=>{const n=norm(w);if(n&&!STOP.has(n))targets.add(n)}));
+  const text=plain();const present=new Set(text.split(/\s+/).map(norm));[...targets].forEach(t=>{if(!present.has(t))targets.delete(t)});
+  if(targets.size<2){step();return}
+  screen();let misses=0;const found=new Set();
+  panel.append(el('p','kicker','Level 0 · Find the clues'),el('h2',null,'Tap the important info'),el('p','lead','Word problems hide the useful numbers and facts inside a story. Tap every word you need to solve it, and skip the extras.'));
+  const meter=el('div','meter');const ml=el('span');const show=el('button','link','Show me');meter.append(ml,show);
+  const box=el('div','hunt');const btns=[];
+  text.split(/(\s+)/).forEach(w=>{if(!w)return;if(/^\s+$/.test(w)){box.append(document.createTextNode(' '));return}
+    const n=norm(w),isT=targets.has(n);const b=el('button','w',w);b.dataset.n=n;btns.push(b);
+    b.onclick=()=>{if(b.classList.contains('hit'))return;
+      if(isT){found.add(n);btns.forEach(x=>{if(x.dataset.n===n)x.classList.add('hit')});sfx.tap();buzz(15);upd()}
+      else{misses++;b.classList.add('miss');sfx.bad();setTimeout(()=>b.classList.remove('miss'),450)}};
+    box.append(b)});
+  const out=el('div');out.style.display='grid';out.style.gap='12px';
+  const finish=(auto)=>{btns.forEach(x=>{x.disabled=true;if(targets.has(x.dataset.n))x.classList.add('hit')});show.remove();
+    const bonus=auto?0:misses===0?3:1;got+=bonus;if(!auto)sfx.good();
+    const f=el('div','fb '+(auto?'info':'good'));f.append(el('h3',null,auto?'Here are the clues':(misses===0?'Perfect detective work! +3 pearls':'All clues found! +1 pearl')));
+    const ul=el('ul');ul.style.margin='0';ul.style.paddingLeft='20px';(game.clues||[]).forEach(c=>ul.append(el('li',null,c)));f.append(ul);
+    if(game.find){f.append(el('span',null,'Goal: '+game.find))}
+    const go=el('button','go','Start Level 1');go.onclick=()=>{sfx.tap();step()};out.replaceChildren(f,go);math(out);go.focus();f.scrollIntoView({behavior:'smooth',block:'nearest'});
+    onKey=e=>{if(e.key==='Enter'){e.preventDefault();go.click()}}};
+  const upd=()=>{ml.textContent=found.size+' of '+targets.size+' clues found';if(found.size>=targets.size)finish(false)};
+  show.onclick=()=>finish(true);
+  upd();panel.append(meter,box,out);
+}
 /* progress */
 const RANKS=[[0,'Snorkeler'],[30,'Reef Diver'],[100,'Deep Diver'],[250,'Wreck Hunter'],[500,'Abyss Explorer'],[1000,'Trench Legend']];
 function rank(n){let i=0;RANKS.forEach((x,j)=>{if(n>=x[0])i=j});const nx=RANKS[i+1];return{name:RANKS[i][1],from:RANKS[i][0],next:nx?nx[0]:0,nextName:nx?nx[1]:''}}
@@ -414,7 +536,7 @@ function intro(){
   }
   const f=el('div','fb info');f.append(el('h3',null,'The big idea'),el('span',null,game.bigIdea||''));panel.append(f);
   panel.append(el('p','lead',game.steps.length+' levels to the treasure. First try = 3 pearls. Wrong picks cost oxygen, but you can’t lose the dive.'));
-  const b=el('button','go','Looks right, dive in');b.onclick=()=>{sfx.tap();step()};panel.append(b);math(panel);
+  const b=el('button','go','Looks right, dive in');b.onclick=()=>{sfx.tap();(game.clues&&game.clues.length)?clueHunt():step()};panel.append(b);math(panel);
 }
 function bar(){const s=el('div','bar');game.steps.forEach((_,i)=>s.append(el('i',i<si?'on':i===si?'now':'')));return s}
 function board(final){
@@ -429,7 +551,7 @@ function step(){
   screen();
   const top=el('div','top');top.append(el('p','kicker','Level '+(si+1)+' of '+game.steps.length+' · '+(q.title||'')));
   if(streak>1)top.append(el('span','streak',streak+' in a row'));
-  panel.append(bar(),top,probCard(true),el('p','q',q.question));
+  panel.append(bar(),top,probCard(true));{const vz=visual(q.visual);if(vz)panel.append(vz)}panel.append(el('p','q',q.question));
   const tiles=el('div','tiles');const fb=el('div');fb.style.display='grid';fb.style.gap='12px';
   const pick=(i,b)=>{
     if(done||b.disabled)return;
@@ -520,17 +642,17 @@ function treasure(){
 document.addEventListener('keydown',e=>{if(onKey&&!e.target.closest('input,textarea'))onKey(e)});
 
 /* sample problems */
-const DEMO6={problem:'Sample: A recipe uses \\(\\frac{3}{4}\\) cup of sugar per batch. How much sugar for \\(2\\frac{1}{2}\\) batches?',topic:'Multiplying fractions',know:['1 batch uses \\(\\frac34\\) cup of sugar','We are making \\(2\\frac12\\) batches'],find:'Total cups of sugar needed',bigIdea:'“Per” and “of” usually mean multiply. Turn mixed numbers into improper fractions first.',
-steps:[{title:'Pick the operation',question:'What do we need to calculate?',choices:['\\(\\frac34 \\times 2\\frac12\\)','\\(\\frac34 + 2\\frac12\\)','\\(2\\frac12 \\div \\frac34\\)','\\(2\\frac12 - \\frac34\\)'],answer:0,hint:'Each batch needs the same amount. Same amount, many times…',why:'We need \\(\\frac34\\) cup two and a half times, so multiply.'},
-{title:'Fix the mixed number',question:'Write \\(2\\frac12\\) as an improper fraction.',choices:['\\(\\frac52\\)','\\(\\frac32\\)','\\(\\frac{21}{2}\\)','\\(\\frac{12}{2}\\)'],answer:0,hint:'2 wholes is how many halves? Then add the extra half.',why:'2 wholes = \\(\\frac42\\), plus \\(\\frac12\\) = \\(\\frac52\\).'},
+const DEMO6={problem:'Sample: A recipe uses \\(\\frac{3}{4}\\) cup of sugar per batch. How much sugar for \\(2\\frac{1}{2}\\) batches?',topic:'Multiplying fractions',problemPlain:'Sample: A recipe uses 3/4 cup of sugar per batch. How much sugar for 2 1/2 batches?',clues:['3/4 cup of sugar','per batch','2 1/2 batches'],know:['1 batch uses \\(\\frac34\\) cup of sugar','We are making \\(2\\frac12\\) batches'],find:'Total cups of sugar needed',bigIdea:'“Per” and “of” usually mean multiply. Turn mixed numbers into improper fractions first.',
+steps:[{title:'Pick the operation',question:'What do we need to calculate?',choices:['\\(\\frac34 \\times 2\\frac12\\)','\\(\\frac34 + 2\\frac12\\)','\\(2\\frac12 \\div \\frac34\\)','\\(2\\frac12 - \\frac34\\)'],answer:0,visual:{type:'fractions',bars:[{label:'Batch 1',parts:4,shaded:3},{label:'Batch 2',parts:4,shaded:3},{label:'Half batch',parts:8,shaded:3}],caption:'Each batch takes 3 of 4 quarter-cups. The half batch needs half as much.'},hint:'Each batch needs the same amount. Same amount, many times…',why:'We need \\(\\frac34\\) cup two and a half times, so multiply.'},
+{title:'Fix the mixed number',question:'Write \\(2\\frac12\\) as an improper fraction.',choices:['\\(\\frac52\\)','\\(\\frac32\\)','\\(\\frac{21}{2}\\)','\\(\\frac{12}{2}\\)'],answer:0,visual:{type:'fractions',bars:[{label:'1 whole',parts:2,shaded:2},{label:'1 whole',parts:2,shaded:2},{label:'Extra half',parts:2,shaded:1}],caption:'Count the shaded halves.'},hint:'2 wholes is how many halves? Then add the extra half.',why:'2 wholes = \\(\\frac42\\), plus \\(\\frac12\\) = \\(\\frac52\\).'},
 {title:'Multiply across',question:'What is \\(\\frac34 \\times \\frac52\\)?',choices:['\\(\\frac{15}{8}\\)','\\(\\frac{8}{6}\\)','\\(\\frac{15}{6}\\)','\\(\\frac{6}{10}\\)'],answer:0,hint:'Top × top, bottom × bottom.',why:'\\(3\\times5=15\\) and \\(4\\times2=8\\), so \\(\\frac{15}{8}\\).'},
-{title:'Make it readable',question:'Write \\(\\frac{15}{8}\\) as a mixed number.',choices:['\\(1\\frac78\\)','\\(1\\frac58\\)','\\(2\\frac18\\)','\\(1\\frac{7}{15}\\)'],answer:0,hint:'How many whole 8s fit in 15? What’s left over?',why:'One 8 fits in 15 with 7 left: \\(1\\frac78\\).'}],
+{title:'Make it readable',question:'Write \\(\\frac{15}{8}\\) as a mixed number.',choices:['\\(1\\frac78\\)','\\(1\\frac58\\)','\\(2\\frac18\\)','\\(1\\frac{7}{15}\\)'],answer:0,visual:{type:'numberline',min:0,max:2,step:0.125,caption:'Each tick is one eighth. Count 15 of them from 0.'},hint:'How many whole 8s fit in 15? What’s left over?',why:'One 8 fits in 15 with 7 left: \\(1\\frac78\\).'}],
 finalAnswer:'\\(1\\frac78\\) cups. Check: a bit under 2 cups makes sense, since \\(\\frac34\\) is under 1 and we have 2.5 batches.',
 bonus:{question:'A plant grows \\(\\frac23\\) inch per week. How much in \\(4\\frac12\\) weeks?',choices:['3 inches','\\(2\\frac13\\) inches','\\(6\\frac34\\) inches','\\(3\\frac12\\) inches'],answer:0,why:'\\(\\frac23\\times\\frac92=\\frac{18}{6}=3\\) inches.'}};
 const DEMO10={problem:'Sample: Solve \\(x^2 - 5x + 6 = 0\\).',topic:'Factoring quadratics',know:['\\(x^2 - 5x + 6 = 0\\)','The left side is a quadratic'],find:'Every value of \\(x\\) that makes the equation true',bigIdea:'If two things multiply to zero, one of them has to be zero. Factor first, then set each factor to zero.',
-steps:[{title:'Find the pair',question:'Which two numbers multiply to \\(6\\) and add to \\(-5\\)?',choices:['\\(-2\\) and \\(-3\\)','\\(2\\) and \\(3\\)','\\(-1\\) and \\(-6\\)','\\(-2\\) and \\(3\\)'],answer:0,hint:'Positive product, negative sum. What does that say about both signs?',why:'\\((-2)(-3)=6\\) and \\(-2+(-3)=-5\\).'},
+steps:[{title:'Find the pair',question:'Which two numbers multiply to \\(6\\) and add to \\(-5\\)?',choices:['\\(-2\\) and \\(-3\\)','\\(2\\) and \\(3\\)','\\(-1\\) and \\(-6\\)','\\(-2\\) and \\(3\\)'],answer:0,visual:{type:'table',headers:['Pair','Product','Sum'],rows:[['1 and 6','6','7'],['2 and 3','6','5'],['−1 and −6','6','−7'],['?','6','−5']],caption:'Look for a product of 6 and a sum of −5.'},hint:'Positive product, negative sum. What does that say about both signs?',why:'\\((-2)(-3)=6\\) and \\(-2+(-3)=-5\\).'},
 {title:'Write the factors',question:'So the equation factors as…',choices:['\\((x-2)(x-3)=0\\)','\\((x+2)(x+3)=0\\)','\\((x-2)(x+3)=0\\)','\\((x-1)(x-6)=0\\)'],answer:0,hint:'Each number from the pair goes in a factor as \\(x + \\text{number}\\).',why:'\\(x+(-2)\\) and \\(x+(-3)\\) give \\((x-2)(x-3)\\). FOIL it to check.'},
-{title:'Zero product rule',question:'What are the solutions?',choices:['\\(x=2\\) or \\(x=3\\)','\\(x=-2\\) or \\(x=-3\\)','\\(x=6\\)','\\(x=5\\)'],answer:0,hint:'What value makes \\(x-2\\) equal zero?',why:'\\(x-2=0\\) gives \\(x=2\\); \\(x-3=0\\) gives \\(x=3\\).'}],
+{title:'Zero product rule',question:'What are the solutions?',choices:['\\(x=2\\) or \\(x=3\\)','\\(x=-2\\) or \\(x=-3\\)','\\(x=6\\)','\\(x=5\\)'],answer:0,visual:{type:'graph',xmin:-2,xmax:6,ymin:-2,ymax:6,parabolas:[{a:1,b:-5,c:6,label:'y = x² − 5x + 6'}],caption:'Solutions are where the curve crosses the x-axis.'},hint:'What value makes \\(x-2\\) equal zero?',why:'\\(x-2=0\\) gives \\(x=2\\); \\(x-3=0\\) gives \\(x=3\\).'}],
 finalAnswer:'\\(x=2\\) or \\(x=3\\). Check: \\(4-10+6=0\\) ✓ and \\(9-15+6=0\\) ✓',
 bonus:{question:'Solve \\(x^2 + x - 12 = 0\\).',choices:['\\(x=3\\) or \\(x=-4\\)','\\(x=-3\\) or \\(x=4\\)','\\(x=6\\) or \\(x=-2\\)','\\(x=12\\)'],answer:0,why:'\\(4\\) and \\(-3\\) multiply to \\(-12\\) and add to \\(1\\): \\((x+4)(x-3)=0\\).'}};
 
