@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <style>
 :root{color-scheme:dark;--abyss:#04161e;--sea:#0a3443;--card:#0d3d4e;--card2:#12495c;--glow:#5ee6d0;--coral:#ff5a5f;--sand:#ffe2b0;--ink:#eef9f8;--soft:#9fc6cc;--line:rgba(255,255,255,.12)}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--abyss);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
 h1,h2,h3{line-height:1.08;margin:0;font-weight:800}
 button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:16px;min-height:44px;background:none;-webkit-tap-highlight-color:transparent}
@@ -31,6 +31,7 @@ header{display:flex;align-items:center;gap:10px;padding:14px max(16px,calc((100%
 <header>
   <div class="logo"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#0a3443" stroke="#5ee6d0" stroke-width="2.5"/><path d="M9 22h22M20 11v22" stroke="#5ee6d0" stroke-width="3" stroke-linecap="round"/><circle cx="27" cy="13" r="3" fill="#ff5a5f"/></svg>Math <b>Dive</b></div>
   <div class="pill" id="pearls"><span class="pearl"></span><span>0</span></div>
+  <button class="icon" id="gear" aria-label="Photo scanning setup"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></button>
   <button class="icon" id="mute" aria-label="Sound on"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="wave" d="M17 8a5 5 0 0 1 0 8M19.5 5.5a8.5 8.5 0 0 1 0 13"/></svg></button>
 </header>
 
@@ -264,7 +265,7 @@ async function shrink(file){
     return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',.85))}catch(e){return file}
 }
 function go(img,which,typed,msg){
-  if(!sample){msg.textContent=ready?'The problem reader is not available here. Try the sample problem.':'Still connecting, try again in a few seconds.';return}
+  if(!sample){msg.textContent='';const t=el('span',null,'Photo scanning isn’t set up on this device yet. ');const b=el('button','link','Set it up');b.onclick=settings;msg.append(t,b,' (a parent needs to do this once).');return}
   if(img&&!imgOK){msg.textContent='Photos are not available here right now. Type the problem instead.';return}
   sfx.tap();build(img,which,typed);
 }
@@ -293,7 +294,7 @@ async function build(img,which,typed){
     g.steps=(g.steps||[]).filter(s=>Array.isArray(s.choices)&&s.choices.length>=2&&s.choices[s.answer]!=null);
     if(!g.steps.length)return fail('That one was hard to break into steps. Try a closer photo or type it in.');
     play(g);
-  }catch(e){fail(e&&e.code==='rate_limited'?'Out of free dives for now. Try again later, or play a sample dive.':e&&e.code==='not_granted'?'The problem reader is not set up.':'Something went wrong reading that. Try again, or type the problem.')}
+  }catch(e){fail(e&&e.code==='rate_limited'?'Out of free dives for now. Try again later, or play a sample dive.':e&&e.code==='bad_key'?'The photo scanning key stopped working. A parent can fix it with the gear button up top.':e&&e.code==='not_granted'?'The problem reader is not set up.':'Something went wrong reading that. Try again, or type the problem.')}
 }
 function fail(m){screen();panel.append(el('p','kicker','Murky water'),el('h2',null,'Couldn’t read that one'),el('p','lead',m));const b=el('button','go','Try again');b.onclick=start;panel.append(b)}
 
@@ -397,27 +398,75 @@ finalAnswer:'\\(x=2\\) or \\(x=3\\). Check: \\(4-10+6=0\\) ✓ and \\(9-15+6=0\\
 bonus:{question:'Solve \\(x^2 + x - 12 = 0\\).',choices:['\\(x=3\\) or \\(x=-4\\)','\\(x=-3\\) or \\(x=4\\)','\\(x=6\\) or \\(x=-2\\)','\\(x=12\\)'],answer:0,why:'\\(4\\) and \\(-3\\) multiply to \\(-12\\) and add to \\(1\\): \\((x+4)(x-3)=0\\).'}};
 
 /* AI hookup ------------------------------------------------------------
-   Set AI_ENDPOINT to your backend URL (e.g. a Cloudflare Worker).
-   Never put an API key in this file: it is public.
-   Contract: POST JSON {prompt:string, image?:"data:image/jpeg;base64,..."}
-             -> 200 JSON {text:string}  (the model's raw reply)
-             -> 429 when rate limited
-   Leave it '' and the site still works with the sample dives only. */
-const AI_ENDPOINT='';
-const toDataURL=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b)});
-async function ask(prompt,opts={}){
-  const body={prompt};
-  if(opts.images&&opts.images[0])body.image=await toDataURL(opts.images[0]);
-  const r=await fetch(AI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-  if(r.status===429)throw{code:'rate_limited'};
-  if(!r.ok)throw{code:'error'};
-  const j=await r.json();return{text:String(j.text||'')};
+   Photo reading uses Google's Gemini API free tier, called straight from
+   the browser with a key the parent saves on each device (Settings gear).
+   The key is never stored in this file or the repo. */
+const KKEY='mathdive.gemini',MKEY='mathdive.model';
+const MODELS=['gemini-2.5-flash','gemini-flash-latest','gemini-2.0-flash'];
+const getKey=()=>{try{return localStorage.getItem(KKEY)||''}catch(e){return ''}};
+const setKey=k=>{try{k?localStorage.setItem(KKEY,k):localStorage.removeItem(KKEY)}catch(e){}};
+const toB64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(b)});
+async function gemini(prompt,opts={},key=getKey()){
+  if(!key)throw{code:'no_key'};
+  const parts=[];
+  if(opts.images&&opts.images[0])parts.push({inline_data:{mime_type:opts.images[0].type||'image/jpeg',data:await toB64(opts.images[0])}});
+  parts.push({text:prompt});
+  const body={contents:[{role:'user',parts}],generationConfig:opts.json?{responseMimeType:'application/json',temperature:.2}:{temperature:.5}};
+  let saved='';try{saved=localStorage.getItem(MKEY)||''}catch(e){}
+  const list=[...new Set([saved,...MODELS].filter(Boolean))];
+  for(const m of list){
+    const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent?key='+encodeURIComponent(key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(r.status===404)continue;
+    if(r.status===429)throw{code:'rate_limited'};
+    if(r.status===400||r.status===401||r.status===403){let t='';try{t=await r.text()}catch(e){}throw{code:/key/i.test(t)?'bad_key':'error'}}
+    if(!r.ok)throw{code:'error'};
+    try{localStorage.setItem(MKEY,m)}catch(e){}
+    const j=await r.json();
+    const text=((j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[]).filter(x=>!x.thought).map(x=>x.text||'').join('');
+    if(!text)throw{code:'error'};
+    return{text};
+  }
+  throw{code:'error'};
 }
+const ask=(p,o)=>gemini(p,o);
+ask.json=async(p,o)=>{const r=await gemini(p,{...o,json:true});const t=r.text;return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))};
+function enableAI(){if(getKey()){sample=ask;imgOK=true}else{sample=null;imgOK=false}}
+
+function settings(){
+  screen();
+  const has=!!getKey();
+  panel.append(el('p','kicker','For parents'),el('h2',null,has?'Photo scanning is on':'Turn on photo scanning'));
+  panel.append(el('p','lead','Math Dive reads photos with Google’s free Gemini AI. You need a free key from a Google account. No credit card, and it can’t charge you.'));
+  const ol=el('ol');ol.style.margin='0';ol.style.paddingLeft='22px';ol.style.display='grid';ol.style.gap='6px';
+  const li1=el('li');li1.append('Open ');const a=el('a',null,'aistudio.google.com/apikey');a.href='https://aistudio.google.com/apikey';a.target='_blank';a.rel='noopener';a.style.color='var(--glow)';li1.append(a,' and sign in with a Google account.');
+  ol.append(li1,el('li',null,'Tap “Create API key” and copy it.'),el('li',null,'Paste it below and tap Save.'));
+  panel.append(ol);
+  const k=el('input');k.type='text';k.placeholder='Paste your key (starts with AIza…)';k.autocomplete='off';k.spellcheck=false;if(has)k.value=getKey();
+  const msg=el('p','small');
+  const row=el('div','row');const sv=el('button','go','Save and test');const rm=el('button','alt','Remove key');const bk=el('button','alt','Back');
+  sv.onclick=async()=>{const v=k.value.trim();if(!v){msg.textContent='Paste a key first.';return}
+    sv.disabled=true;msg.className='small';msg.textContent='Testing…';
+    try{await gemini('Reply with the single word: ok',{},v);setKey(v);enableAI();msg.textContent='It works. Photo scanning is on for this device.';share.hidden=false}
+    catch(e){msg.className='err';msg.textContent=e.code==='bad_key'?'That key didn’t work. Copy it again and paste the whole thing.':e.code==='rate_limited'?'The key works, but the free limit is used up for now. Try later.':'Couldn’t reach Google. Check the internet connection and try again.';if(e.code==='rate_limited'){setKey(v);enableAI()}}
+    sv.disabled=false};
+  rm.onclick=()=>{setKey('');enableAI();settings()};
+  bk.onclick=start;
+  row.append(sv);if(has)row.append(rm);row.append(bk);
+  panel.append(k,row,msg);
+  const share=el('div','fb info');share.hidden=!has;
+  const cp=el('button','alt','Copy setup link');
+  share.append(el('h3',null,'Set up the other device'),el('span',null,'Copy this link and text it to the other device. Opening it turns photo scanning on there too. Only send it to your own family, since it contains your key.'),cp);
+  cp.onclick=async()=>{const u=location.origin+location.pathname+'#setup='+encodeURIComponent(getKey());try{await navigator.clipboard.writeText(u);cp.textContent='Copied!'}catch(e){k.value=u;k.select();cp.textContent='Copy the text in the box'}};
+  panel.append(share);
+  panel.append(el('p','small','Heads-up: on Google’s free tier, Google may use what’s sent to improve its products. Photos of homework are fine; avoid scanning pages with names or personal info. The free tier has a daily limit, plenty for homework.'));
+}
+$('#gear').onclick=settings;
 
 /* boot */
+try{if(location.hash.indexOf('#setup=')===0){setKey(decodeURIComponent(location.hash.slice(7)).trim());history.replaceState(null,'',location.pathname)}}catch(e){}
+enableAI();
 snow();drawMute();drawPearls();start();
 window.addEventListener('load',()=>math(panel));
-if(AI_ENDPOINT){sample=ask;imgOK=true}
 ready=true;
 }
 </script>
