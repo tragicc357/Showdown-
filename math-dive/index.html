@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Math Dive</title>
+<meta name="claude:search" content="A homework helper game for middle and high school math. Snap a photo of a math problem and it becomes a deep-sea dive: each step of the solution is a deeper level where the player picks the right move from four tiles, builds streaks, gets hints, and earns pearls, ending at a treasure chest with a bonus practice problem. Dark ocean with a glowing submarine. Like a step-by-step math tutor turned into a mobile game.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800;900&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+:root{color-scheme:dark;--abyss:#04161e;--sea:#0a3443;--card:#0d3d4e;--card2:#12495c;--glow:#5ee6d0;--coral:#ff5a5f;--sand:#ffe2b0;--ink:#eef9f8;--soft:#9fc6cc;--line:rgba(255,255,255,.12)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--abyss);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{line-height:1.08;margin:0;font-weight:800}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:16px;min-height:44px;background:none;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+.katex{font-size:1.08em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;align-items:center;gap:10px;padding:14px max(16px,calc((100% - 1240px)/2))}
+.logo{display:flex;align-items:center;gap:10px;margin-right:auto;font-weight:900;font-size:26px;letter-spacing:.3px}
+.logo b{color:var(--glow)}
+.pill{display:flex;align-items:center;gap:8px;background:var(--sea);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-weight:700;white-space:nowrap}
+.pearl{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#e9e4f5 45%,#b9b2cf);box-shadow:0 0 8px rgba(255,255,255,.5);flex:none}
+.icon{width:44px;background:var(--sea);border:1px solid var(--line);border-radius:50%;display:grid;place-items:center}
+</style>
+<header>
+  <div class="logo"><svg width="34" height="34" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="#0a3443" stroke="#5ee6d0" stroke-width="2.5"/><path d="M9 22h22M20 11v22" stroke="#5ee6d0" stroke-width="3" stroke-linecap="round"/><circle cx="27" cy="13" r="3" fill="#ff5a5f"/></svg>Math <b>Dive</b></div>
+  <div class="pill" id="pearls"><span class="pearl"></span><span>0</span></div>
+  <button class="icon" id="mute" aria-label="Sound on"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="wave" d="M17 8a5 5 0 0 1 0 8M19.5 5.5a8.5 8.5 0 0 1 0 13"/></svg></button>
+</header>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:18px;padding:0 max(16px,calc((100% - 1240px)/2)) 32px;align-items:start}
+@media(max-width:780px){main{grid-template-columns:minmax(0,1fr);gap:12px}}
+.ocean{position:sticky;top:12px;border-radius:28px;overflow:hidden;height:min(78vh,640px);background:linear-gradient(#1f8fa6 0,#11607a 16%,#0b3d4f 42%,#072634 70%,#030f15 100%);border:1px solid var(--line)}
+@media(max-width:780px){.ocean{position:relative;top:0;height:170px;border-radius:22px}}
+.ocean>*{position:absolute}#nodes,#snow{inset:0}.node,.snow{position:absolute}
+.rays{inset:0;background:repeating-linear-gradient(100deg,rgba(255,255,255,.07) 0 22px,transparent 22px 70px);mask:linear-gradient(#000,transparent 45%);-webkit-mask:linear-gradient(#000,transparent 45%)}
+.snow{width:3px;height:3px;border-radius:50%;background:rgba(220,255,250,.5);animation:fall linear infinite}
+@keyframes fall{from{transform:translateY(-20px)}to{transform:translateY(680px)}}
+.track{left:50%;top:9%;bottom:15%;width:2px;background:repeating-linear-gradient(var(--line) 0 6px,transparent 6px 12px)}
+.node{left:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:2px solid rgba(255,255,255,.25);background:#06212c;display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--soft);transition:.4s}
+.node.on{border-color:var(--glow);color:#04161e;background:var(--glow);box-shadow:0 0 18px var(--glow)}
+#sub{left:50%;width:120px;transform:translate(-50%,-50%);transition:top 1.1s cubic-bezier(.45,1.3,.5,1);z-index:2}
+#sub svg{animation:bob 3.2s ease-in-out infinite;display:block}
+@keyframes bob{50%{transform:translateY(6px) rotate(-2deg)}}
+.readout{left:14px;top:14px;display:grid;gap:2px}
+.readout strong{font-size:28px;font-weight:900;line-height:1}
+.readout span{font-size:12px;color:var(--soft);font-weight:500}
+.o2{right:14px;top:14px;display:flex;gap:5px;align-items:center;background:rgba(4,22,30,.6);border-radius:99px;padding:6px 10px;font-size:12px;font-weight:700}
+.o2 i{width:10px;height:22px;border-radius:5px;background:var(--glow);transition:.3s}
+.o2 i.out{background:rgba(255,255,255,.15)}
+.floor{left:0;bottom:0;width:100%;height:16%}
+#chest{right:16%;bottom:4%;width:70px}
+@media(max-width:780px){.track,.node{display:none}#sub{width:90px}.readout strong{font-size:22px}#chest{width:50px}}
+</style>
+<main>
+<section class="ocean" id="ocean" aria-label="Dive progress">
+  <div class="rays"></div>
+  <div id="snow"></div>
+  <div class="track"></div>
+  <div id="nodes"></div>
+  <svg class="floor" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 Q60 10 120 35 T250 30 T400 38 V100 H0Z" fill="#0d2a33"/><path d="M0 60 Q80 40 170 58 T400 55 V100 H0Z" fill="#123843"/><path d="M40 45 q-8 -30 4 -45 M48 45 q8 -22 -2 -38 M330 40 q-6 -26 6 -40" stroke="#ff5a5f" stroke-width="4" fill="none" opacity=".7"/></svg>
+  <svg id="chest" viewBox="0 0 60 46" aria-hidden="true"><rect x="4" y="20" width="52" height="24" rx="4" fill="#7a4a24"/><path id="lid" d="M4 22 Q30 2 56 22Z" fill="#9a5f2e"/><rect x="26" y="22" width="8" height="10" rx="2" fill="#ffe2b0"/><circle id="glowc" cx="30" cy="18" r="0" fill="#ffe2b0" opacity=".5"/></svg>
+  <div id="sub" style="top:14%"><svg viewBox="0 0 140 70" aria-label="Your submarine">
+    <path d="M18 38 L-40 20 L-40 56 Z" fill="rgba(255,240,190,.18)" transform="scale(-1,1) translate(-140,0)"/>
+    <rect x="52" y="10" width="26" height="16" rx="6" fill="#ffe2b0"/><rect x="62" y="2" width="4" height="10" rx="2" fill="#ffe2b0"/>
+    <rect x="14" y="22" width="104" height="34" rx="17" fill="#ffe2b0"/>
+    <rect x="14" y="40" width="104" height="16" rx="8" fill="#f0c98a"/>
+    <circle cx="44" cy="38" r="8" fill="#0a3443" stroke="#ff5a5f" stroke-width="3"/><circle cx="68" cy="38" r="8" fill="#0a3443" stroke="#ff5a5f" stroke-width="3"/><circle cx="92" cy="38" r="8" fill="#0a3443" stroke="#ff5a5f" stroke-width="3"/>
+    <path d="M118 30 l14 -8 v32 l-14 -8z" fill="#ff5a5f"/><circle cx="16" cy="39" r="4" fill="#fff8d8"/>
+  </svg></div>
+  <div class="readout"><span>Depth</span><strong id="depth">0 m</strong><span id="lvl">Ready to dive</span></div>
+  <div class="o2" id="o2" hidden aria-label="Oxygen"><span>O₂</span><i></i><i></i><i></i></div>
+</section>
+
+<style>
+.panel{background:var(--sea);border:1px solid var(--line);border-radius:28px;padding:clamp(18px,3vw,32px);display:flex;flex-direction:column;gap:16px;min-height:300px}
+.panel h2{font-size:clamp(30px,4.6vw,48px);font-weight:900}
+.lead{color:var(--soft);margin:0;font-size:17px}
+.kicker{color:var(--glow);font-weight:700;font-size:14px;margin:0}
+.go{background:var(--coral);color:#fff;font-weight:800;font-size:19px;padding:16px 24px;box-shadow:0 6px 0 #b8363b;transition:transform .08s}
+.go:active{transform:translateY(4px);box-shadow:0 2px 0 #b8363b}
+.go:disabled{opacity:.45;cursor:default}
+.alt{border:2px solid var(--line);font-weight:700;padding:10px 18px}
+.alt:hover{border-color:var(--glow)}
+.link{color:var(--glow);font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:0 4px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.who{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.pc{background:var(--card);border:2px solid transparent;border-radius:20px;padding:14px;display:flex;gap:12px;align-items:center;text-align:left}
+.pc[aria-pressed=true]{border-color:var(--glow);background:var(--card2)}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:20px;color:#04161e;flex:none}
+.pc strong{display:block;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc small{color:var(--soft);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.scan{display:grid;place-items:center;gap:8px;text-align:center;border-radius:24px;padding:28px 16px;background:var(--card);border:2px dashed rgba(94,230,208,.45);cursor:pointer;transition:.2s}
+.scan:hover{border-color:var(--glow);background:var(--card2)}
+.scan .cam{width:72px;height:72px;border-radius:50%;background:var(--coral);display:grid;place-items:center;box-shadow:0 0 0 10px rgba(255,90,95,.15)}
+.scan strong{font-size:21px}
+.shot{position:relative;border-radius:20px;overflow:hidden;background:#000;display:grid;place-items:center}
+.shot img{max-width:100%;max-height:300px;display:block}
+input[type=text],textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--abyss);border:2px solid var(--line);border-radius:14px;padding:12px 14px}
+input::placeholder,textarea::placeholder{color:#6f959b}
+.small{font-size:13px;color:var(--soft);margin:0}
+.err{color:#ff9a9d;font-weight:700;margin:0}
+.sep{display:flex;align-items:center;gap:12px;color:var(--soft);font-size:14px}.sep::before,.sep::after{content:"";flex:1;height:1px;background:var(--line)}
+</style>
+<style>
+.bar{display:flex;gap:6px}.bar i{flex:1;height:8px;border-radius:9px;background:var(--line);transition:.4s}.bar i.on{background:var(--glow)}.bar i.now{background:rgba(94,230,208,.4)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.streak{background:rgba(255,90,95,.18);color:#ffb3b5;font-weight:800;font-size:14px;padding:5px 12px;border-radius:99px}
+.prob{background:var(--abyss);border-radius:16px;padding:12px 16px;font-size:15px;color:var(--soft)}
+.prob b{color:var(--ink);font-weight:500;font-size:17px;display:block}
+.q{font-size:clamp(21px,2.6vw,26px);font-weight:700;line-height:1.3;margin:0}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:520px){.tiles{grid-template-columns:minmax(0,1fr)}}
+.tile{display:flex;align-items:center;gap:12px;text-align:left;background:var(--card);border:2px solid var(--line);padding:14px;font-size:18px;font-weight:500;box-shadow:0 5px 0 rgba(0,0,0,.25);transition:transform .1s,border-color .15s}
+.tile:hover:not(:disabled){border-color:var(--glow);transform:translateY(-2px)}
+.tile .k{width:34px;height:34px;flex:none;border-radius:10px;background:var(--abyss);display:grid;place-items:center;font-weight:800;font-size:15px;color:var(--glow)}
+.tile.no{border-color:var(--coral);opacity:.5;animation:shake .35s}
+.tile.no .k{background:var(--coral);color:#fff}
+.tile.yes{border-color:var(--glow);background:#0f5a5a;animation:pop .35s}
+.tile.yes .k{background:var(--glow);color:#04161e}
+.tile:disabled{cursor:default}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes pop{50%{transform:scale(1.04)}}
+.fb{border-radius:20px;padding:16px 18px;display:grid;gap:6px;animation:up .3s ease-out}
+.fb h3{font-size:20px}
+.fb.good{background:#0f5a5a;border:2px solid var(--glow)}
+.fb.hint{background:#3d3420;border:2px solid #d9b25a}
+.fb.info{background:var(--card2);border:2px solid var(--line)}
+@keyframes up{from{transform:translateY(14px);opacity:0}}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.keys{font-size:12px;color:var(--soft);margin:0}
+@media(hover:none){.keys{display:none}}
+.burst{position:fixed;width:10px;height:10px;border-radius:50%;pointer-events:none;z-index:9;animation:burst .8s ease-out forwards}
+@keyframes burst{to{transform:translate(var(--x),var(--y)) scale(.3);opacity:0}}
+.load{display:grid;place-items:center;gap:16px;padding:48px 0;text-align:center}
+.sonar{width:90px;height:90px;border-radius:50%;border:3px solid var(--glow);position:relative}
+.sonar::before,.sonar::after{content:"";position:absolute;inset:-3px;border-radius:50%;border:3px solid var(--glow);animation:ping 1.6s ease-out infinite}
+.sonar::after{animation-delay:.8s}
+@keyframes ping{to{transform:scale(1.9);opacity:0}}
+.score{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.score div{background:var(--card);border-radius:16px;padding:12px;text-align:center}
+.score strong{display:block;font-size:30px;font-weight:900;color:var(--glow);line-height:1.1}
+.score span{font-size:13px;color:var(--soft)}
+</style>
+<section class="panel" id="panel" aria-live="polite">
+  <p class="kicker">Homework, but make it a dive</p>
+  <h2>Scan a problem. Solve it step by step.</h2>
+</section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" defer></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const panel=$('#panel');
+const KEY='mathdive.v1';
+const COLORS=['#ffb86b','#5ee6d0','#c3a6ff','#ff8fa3'];
+let store={players:[{name:'Diver 1',grade:6,pearls:0,solved:0},{name:'Diver 2',grade:10,pearls:0,solved:0}],cur:0,mute:false};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.players)store={...store,...s}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+const me=()=>store.players[store.cur];
+
+let sample=null,imgOK=false,ready=false;
+let photo=null,game=null,si=0,o2=3,got=0,streak=0,best=0,firsts=0,onKey=null;
+
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function math(node){try{window.renderMathInElement&&renderMathInElement(node,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})}catch(e){}return node}
+function screen(){panel.replaceChildren();onKey=null;window.scrollTo({top:0,behavior:'smooth'})}
+
+/* sound */
+let ac=null;
+function tone(notes,type='sine',len=.12){
+  if(store.mute)return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*len;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+len*1.6);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len*1.7)})}catch(e){}
+}
+const sfx={good:()=>tone([660,880,1320]),bad:()=>tone([200,150],'triangle',.15),win:()=>tone([523,659,784,1047,1319],'sine',.11),tap:()=>tone([520],'sine',.05)};
+function drawMute(){$('#wave').style.display=store.mute?'none':'';$('#mute').setAttribute('aria-label',store.mute?'Sound off':'Sound on')}
+$('#mute').onclick=()=>{store.mute=!store.mute;save();drawMute();sfx.tap()};
+
+function burst(from){
+  const r=from.getBoundingClientRect();
+  for(let i=0;i<18;i++){const b=el('span','burst');const a=Math.random()*6.28,d=60+Math.random()*90;
+    b.style.left=(r.left+r.width/2)+'px';b.style.top=(r.top+r.height/2)+'px';
+    b.style.background=['#5ee6d0','#ffe2b0','#ff5a5f','#fff'][i%4];b.style.setProperty('--x',Math.cos(a)*d+'px');b.style.setProperty('--y',Math.sin(a)*d+'px');
+    document.body.append(b);setTimeout(()=>b.remove(),850)}
+}
+
+/* header + ocean */
+function drawPearls(){const p=$('#pearls');p.lastChild.textContent=me().pearls}
+function snow(){const s=$('#snow');for(let i=0;i<26;i++){const d=el('span','snow');d.style.left=Math.random()*100+'%';d.style.animationDuration=(9+Math.random()*12)+'s';d.style.animationDelay=(-Math.random()*20)+'s';d.style.opacity=.3+Math.random()*.6;s.append(d)}}
+function nodes(n){const box=$('#nodes');box.replaceChildren();for(let i=1;i<=n;i++){const d=el('div','node',i);d.style.top=pos(i,n)+'%';box.append(d)}}
+function pos(l,n){return n?14+l*(68/(n+1)):14}
+function dive(l,n){
+  $('#sub').style.top=(l>n?84:pos(l,n))+'%';
+  document.querySelectorAll('.node').forEach((d,i)=>d.classList.toggle('on',i<l));
+  $('#depth').textContent=(l>n?n*40+40:l*40)+' m';
+  $('#lvl').textContent=!n?'Ready to dive':l>n?'Treasure reached':l===0?'At the surface':'Level '+l+' of '+n;
+}
+function drawO2(){const o=$('#o2');o.hidden=!game;o.querySelectorAll('i').forEach((x,i)=>x.classList.toggle('out',i>=o2))}
+
+/* START */
+function start(){
+  game=null;photo=null;nodes(0);dive(0,0);drawO2();$('#lid').setAttribute('d','M4 22 Q30 2 56 22Z');$('#glowc').setAttribute('r',0);
+  screen();
+  panel.append(el('p','kicker','Homework, but make it a dive'),el('h2',null,'Scan a problem. Solve it step by step.'));
+  /* players */
+  const who=el('div','who');
+  store.players.forEach((p,i)=>{
+    const b=el('button','pc');b.setAttribute('aria-pressed',i===store.cur);
+    const av=el('span','av',p.grade);av.style.background=COLORS[i%4];
+    const t=el('span');t.append(el('strong',null,p.name),el('small',null,'Grade '+p.grade+' · '+p.pearls+' pearls'));
+    b.append(av,t);
+    b.onclick=()=>{if(store.cur===i){rename(i);return}store.cur=i;save();sfx.tap();drawPearls();start()};
+    who.append(b);
+  });
+  panel.append(who,el('p','small','Tap the selected player again to change the name.'));
+  /* scan */
+  const inp=el('input');inp.type='file';inp.accept='image/*';inp.setAttribute('capture','environment');inp.hidden=true;
+  const scan=el('label','scan');
+  scan.innerHTML='<span class="cam"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><strong>Scan a problem</strong><span class="small">Take a photo or choose one from your pictures</span>';
+  scan.prepend(inp);
+  inp.onchange=async()=>{const f=inp.files[0];if(!f)return;photo=await shrink(f);confirmShot()};
+  panel.append(scan,el('div','sep','or'));
+  const typed=el('textarea');typed.rows=2;typed.placeholder='Type the problem, like 3/4 × 2 1/2 or solve x² − 5x + 6 = 0';
+  const tgo=el('button','alt','Dive with typed problem');
+  const msg=el('p','err');
+  tgo.onclick=()=>{if(!typed.value.trim()){msg.textContent='Type a problem first.';typed.focus();return}go(null,'',typed.value.trim(),msg)};
+  panel.append(typed,tgo,msg);
+  const demo=el('p','small');const dl=el('button','link','Try a sample problem');dl.onclick=()=>play(me().grade>=9?DEMO10:DEMO6);
+  demo.append('New here? ',dl);panel.append(demo);
+}
+function rename(i){
+  screen();const p=store.players[i];
+  panel.append(el('h2',null,'Edit player'));
+  const n=el('input');n.type='text';n.value=p.name;n.maxLength=20;n.setAttribute('aria-label','Name');
+  const g=el('div','row');[6,7,8,9,10,11,12].forEach(v=>{const b=el('button','alt','Gr '+v);if(v===p.grade){b.style.borderColor='var(--glow)';b.style.background='var(--card2)'}b.onclick=()=>{p.grade=v;rename(i)};g.append(b)});
+  const ok=el('button','go','Save');ok.onclick=()=>{p.name=n.value.trim()||p.name;save();start()};
+  panel.append(el('p','small','Name'),n,el('p','small','Grade (changes how steps are explained)'),g,ok);n.focus();
+}
+function confirmShot(){
+  screen();
+  panel.append(el('p','kicker','Step 2 of 2'),el('h2',null,'Got it. Which problem?'));
+  const s=el('div','shot');const im=el('img');im.alt='Your photo';im.src=URL.createObjectURL(photo);s.append(im);panel.append(s);
+  const w=el('input');w.type='text';w.placeholder='Problem number, like 7 (leave blank if there is only one)';w.inputMode='text';
+  panel.append(w);
+  const row=el('div','row');const g=el('button','go','Start the dive');const r=el('button','alt','Retake');
+  const msg=el('p','err');
+  g.onclick=()=>go(photo,w.value.trim(),'',msg);r.onclick=start;
+  row.append(g,r);panel.append(row,msg);
+}
+async function shrink(file){
+  try{const bmp=await createImageBitmap(file);const k=Math.min(1,1600/Math.max(bmp.width,bmp.height));
+    const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+    c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+    return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',.85))}catch(e){return file}
+}
+function go(img,which,typed,msg){
+  if(!sample){msg.textContent=ready?'The problem reader is not available here. Try the sample problem.':'Still connecting, try again in a few seconds.';return}
+  if(img&&!imgOK){msg.textContent='Photos are not available here right now. Type the problem instead.';return}
+  sfx.tap();build(img,which,typed);
+}
+
+/* Claude */
+function promptFor(which,typed){
+  const p=me();
+  return `You are a patient math tutor turning ONE homework problem into a step-by-step game for a student in grade ${p.grade}.
+${typed?'The problem, typed by the student: '+typed:'The problem is in the attached photo.'+(which?' The student wants problem number '+which+'.':' If there are several, use the first clear one.')}
+Read the problem carefully. Break the solution into 3 to 6 small steps a grade-${p.grade} student can follow. Each step asks the student to choose the right next move or value, with 4 short choices: one correct and three tempting mistakes students really make. Talk like a friendly older student, not a little-kid teacher. Teach the idea, not just the answer.
+Write all math with \\( ... \\) for inline LaTeX. Write money as plain text like "$5" without LaTeX. Keep each question under 25 words and each choice under 12 words.
+Reply with ONLY JSON, no markdown:
+{"ok":true,"problem":"the problem as written","topic":"short topic name","bigIdea":"1-2 sentences on the key idea","steps":[{"title":"2-5 words","question":"what to figure out in this step","choices":["","","",""],"answer":0,"hint":"a nudge that does not give it away","why":"1-3 sentences explaining why the right choice is right"}],"finalAnswer":"the final answer with a one-line check","bonus":{"question":"a similar new problem with different numbers","choices":["","","",""],"answer":0,"why":"short explanation"}}
+"answer" is the 0-based index of the correct choice. Double-check every calculation.
+If the image has no readable math problem, reply {"ok":false,"message":"short friendly explanation of what to fix, like better lighting or a closer photo"}.`;
+}
+function loading(t){screen();const d=el('div','load');d.append(el('div','sonar'),el('h3',null,t),el('p','small','Scanning… this takes a few seconds'));panel.append(d)}
+async function build(img,which,typed){
+  loading('Reading your problem');
+  try{
+    const opts={modelTier:'complex'};if(img)opts.images=[img];
+    let g;
+    if(sample.json)g=await sample.json(promptFor(which,typed),opts);
+    else{const r=await sample(promptFor(which,typed),opts);g=JSON.parse(r.text.slice(r.text.indexOf('{'),r.text.lastIndexOf('}')+1))}
+    if(!g||g.ok===false)return fail((g&&g.message)||'Could not find a math problem there.');
+    g.steps=(g.steps||[]).filter(s=>Array.isArray(s.choices)&&s.choices.length>=2&&s.choices[s.answer]!=null);
+    if(!g.steps.length)return fail('That one was hard to break into steps. Try a closer photo or type it in.');
+    play(g);
+  }catch(e){fail(e&&e.code==='rate_limited'?'Out of free dives for now. Try again later, or play a sample dive.':e&&e.code==='not_granted'?'The problem reader is not set up.':'Something went wrong reading that. Try again, or type the problem.')}
+}
+function fail(m){screen();panel.append(el('p','kicker','Murky water'),el('h2',null,'Couldn’t read that one'),el('p','lead',m));const b=el('button','go','Try again');b.onclick=start;panel.append(b)}
+
+/* PLAY */
+function shuffle(q){const idx=q.choices.map((_,i)=>i).sort(()=>Math.random()-.5);return{...q,choices:idx.map(i=>q.choices[i]),answer:idx.indexOf(q.answer)}}
+function play(g){
+  game={...g,steps:g.steps.map(shuffle),bonus:g.bonus&&g.bonus.choices?shuffle(g.bonus):null};
+  si=0;o2=3;got=0;streak=0;best=0;firsts=0;
+  nodes(game.steps.length);dive(0,game.steps.length);drawO2();intro();
+}
+function probBox(){const b=el('div','prob');b.append('Problem',el('b',null,game.problem));return b}
+function intro(){
+  screen();
+  panel.append(el('p','kicker',game.topic||'Math'),el('h2',null,game.steps.length+' levels to the treasure'),probBox());
+  const f=el('div','fb info');f.append(el('h3',null,'The big idea'),el('span',null,game.bigIdea||''));panel.append(f);
+  panel.append(el('p','lead','Pick the right move at each level. First try = 3 pearls. Wrong picks cost oxygen, but you can’t lose the dive.'));
+  const b=el('button','go','Dive in');b.onclick=()=>{sfx.tap();step()};panel.append(b);math(panel);b.focus();
+}
+function bar(){const s=el('div','bar');game.steps.forEach((_,i)=>s.append(el('i',i<si?'on':i===si?'now':'')));return s}
+function step(){
+  const q=game.steps[si];let tries=0,done=false;
+  screen();
+  const top=el('div','top');top.append(el('p','kicker','Level '+(si+1)+' · '+(q.title||'')));
+  if(streak>1)top.append(el('span','streak',streak+' in a row'));
+  panel.append(bar(),top,el('p','q',q.question));
+  const tiles=el('div','tiles');const fb=el('div');fb.style.display='grid';fb.style.gap='12px';
+  const pick=(i,b)=>{
+    if(done||b.disabled)return;
+    if(i===q.answer){
+      done=true;b.classList.add('yes');tiles.querySelectorAll('button').forEach(x=>x.disabled=true);
+      const p=tries===0?3:1;got+=p;if(tries===0){streak++;firsts++;best=Math.max(best,streak)}else streak=0;
+      sfx.good();burst(b);
+      const f=el('div','fb good');f.append(el('h3',null,tries===0?(streak>2?streak+' in a row! +3 pearls':'Nailed it! +3 pearls'):'Got it. +1 pearl'),el('span',null,q.why||''));
+      const nx=el('button','go',si+1<game.steps.length?'Dive deeper':'Open the treasure');
+      nx.onclick=()=>{si++;dive(si,game.steps.length);sfx.tap();si<game.steps.length?step():treasure()};
+      fb.replaceChildren(f,nx);math(fb);nx.focus();f.scrollIntoView({behavior:'smooth',block:'nearest'});
+      onKey=e=>{if(e.key==='Enter'){e.preventDefault();nx.click()}};
+    }else{
+      tries++;streak=0;b.classList.add('no');b.disabled=true;sfx.bad();
+      if(o2>0)o2--;drawO2();
+      const f=el('div','fb hint');
+      if(o2){f.append(el('h3',null,'Not quite. Hint:'),el('span',null,q.hint||'Re-read what this step is asking.'))}
+      else{f.append(el('h3',null,'Out of oxygen. Here’s the move:'),el('span',null,q.why||''));tiles.querySelectorAll('button').forEach((x,j)=>{if(j!==q.answer)x.disabled=true});setTimeout(()=>{o2=3;drawO2()},900)}
+      fb.replaceChildren(f);math(fb);f.scrollIntoView({behavior:'smooth',block:'nearest'});
+    }
+  };
+  q.choices.forEach((c,i)=>{const b=el('button','tile');b.append(el('span','k','ABCD'[i]||i+1),el('span',null,c));b.onclick=()=>pick(i,b);tiles.append(b)});
+  panel.append(tiles,fb);
+  const tools=el('div','tools');const hb=el('button','alt','Hint');const ab=el('button','alt','Explain it differently');const pb=el('button','alt','See problem');
+  hb.onclick=()=>{if(done)return;const f=el('div','fb hint');f.append(el('h3',null,'Hint'),el('span',null,q.hint||''));fb.replaceChildren(f);math(fb)};
+  ab.onclick=()=>another(q,fb,ab);
+  pb.onclick=()=>{const b=probBox();fb.replaceChildren(b);math(b)};
+  tools.append(hb);if(sample)tools.append(ab);tools.append(pb);
+  panel.append(tools,el('p','keys','Keyboard: A–D or 1–4 to answer, Enter to continue'));
+  onKey=e=>{const k=e.key.toUpperCase();const i='ABCD'.indexOf(k)>=0?'ABCD'.indexOf(k):'1234'.indexOf(k);if(i>=0&&tiles.children[i]&&!e.target.closest('input,textarea'))pick(i,tiles.children[i])};
+  math(panel);
+}
+async function another(q,fb,btn){
+  btn.disabled=true;const f=el('div','fb info');f.append(el('h3',null,'Another way to see it'),el('span',null,'Thinking…'));fb.replaceChildren(f);
+  try{const r=await sample(`A grade ${me().grade} student is stuck on one step of this math problem: ${game.problem}\nThe step: ${q.question}\nExplain the idea of this step a different way in 3-5 short sentences, using an everyday example, a picture-in-words or simpler numbers. Sound like a friendly older student. Do NOT reveal the answer to this step. Use \\( \\) for math. Plain text only.`,{modelTier:'default'});
+    f.lastChild.textContent=r.text.trim();math(f)}catch(e){f.lastChild.textContent='Couldn’t get another explanation right now.'}
+  btn.disabled=false;
+}
+function treasure(){
+  dive(game.steps.length+1,game.steps.length);$('#lid').setAttribute('d','M4 22 Q8 -8 40 4Z');$('#glowc').setAttribute('r',16);
+  const p=me();p.pearls+=got;p.solved++;save();drawPearls();sfx.win();
+  screen();
+  panel.append(el('p','kicker','Treasure reached'),el('h2',null,'Dive complete!'));
+  const sc=el('div','score');[[got,'pearls'],[firsts+'/'+game.steps.length,'first try'],[best,'best streak']].forEach(([v,l])=>{const d=el('div');d.append(el('strong',null,v),el('span',null,l));sc.append(d)});
+  panel.append(sc);
+  const f=el('div','fb good');f.append(el('h3',null,'Final answer'),el('span',null,game.finalAnswer||''));panel.append(f);
+  if(game.bonus){
+    const q=game.bonus;
+    panel.append(el('p','kicker','Bonus round · +5 pearls'),el('p','q','Now try one on your own: '+q.question));
+    const tiles=el('div','tiles');const out=el('div');let done=false;
+    const pick=(i,b)=>{if(done)return;done=true;tiles.querySelectorAll('button').forEach(x=>x.disabled=true);
+      const ok=i===q.answer;if(ok){b.classList.add('yes');p.pearls+=5;save();drawPearls();sfx.good();burst(b)}else{b.classList.add('no');tiles.children[q.answer].classList.add('yes');sfx.bad()}
+      const w=el('div','fb '+(ok?'good':'hint'));w.append(el('h3',null,ok?'Solo solve! +5 pearls':'Close. Here’s how it works:'),el('span',null,q.why||''));out.replaceChildren(w);math(out);w.scrollIntoView({behavior:'smooth',block:'nearest'})};
+    q.choices.forEach((c,i)=>{const b=el('button','tile');b.append(el('span','k','ABCD'[i]),el('span',null,c));b.onclick=()=>pick(i,b);tiles.append(b)});
+    panel.append(tiles,out);
+    onKey=e=>{const i='ABCD'.indexOf(e.key.toUpperCase())>=0?'ABCD'.indexOf(e.key.toUpperCase()):'1234'.indexOf(e.key);if(i>=0&&tiles.children[i])pick(i,tiles.children[i])};
+  }
+  const again=el('button','go','Scan another problem');again.onclick=start;panel.append(again);
+  math(panel);
+}
+document.addEventListener('keydown',e=>{if(onKey&&!e.target.closest('input,textarea'))onKey(e)});
+
+/* sample problems */
+const DEMO6={problem:'Sample: A recipe uses \\(\\frac{3}{4}\\) cup of sugar per batch. How much sugar for \\(2\\frac{1}{2}\\) batches?',topic:'Multiplying fractions',bigIdea:'“Per” and “of” usually mean multiply. Turn mixed numbers into improper fractions first.',
+steps:[{title:'Pick the operation',question:'What do we need to calculate?',choices:['\\(\\frac34 \\times 2\\frac12\\)','\\(\\frac34 + 2\\frac12\\)','\\(2\\frac12 \\div \\frac34\\)','\\(2\\frac12 - \\frac34\\)'],answer:0,hint:'Each batch needs the same amount. Same amount, many times…',why:'We need \\(\\frac34\\) cup two and a half times, so multiply.'},
+{title:'Fix the mixed number',question:'Write \\(2\\frac12\\) as an improper fraction.',choices:['\\(\\frac52\\)','\\(\\frac32\\)','\\(\\frac{21}{2}\\)','\\(\\frac{12}{2}\\)'],answer:0,hint:'2 wholes is how many halves? Then add the extra half.',why:'2 wholes = \\(\\frac42\\), plus \\(\\frac12\\) = \\(\\frac52\\).'},
+{title:'Multiply across',question:'What is \\(\\frac34 \\times \\frac52\\)?',choices:['\\(\\frac{15}{8}\\)','\\(\\frac{8}{6}\\)','\\(\\frac{15}{6}\\)','\\(\\frac{6}{10}\\)'],answer:0,hint:'Top × top, bottom × bottom.',why:'\\(3\\times5=15\\) and \\(4\\times2=8\\), so \\(\\frac{15}{8}\\).'},
+{title:'Make it readable',question:'Write \\(\\frac{15}{8}\\) as a mixed number.',choices:['\\(1\\frac78\\)','\\(1\\frac58\\)','\\(2\\frac18\\)','\\(1\\frac{7}{15}\\)'],answer:0,hint:'How many whole 8s fit in 15? What’s left over?',why:'One 8 fits in 15 with 7 left: \\(1\\frac78\\).'}],
+finalAnswer:'\\(1\\frac78\\) cups. Check: a bit under 2 cups makes sense, since \\(\\frac34\\) is under 1 and we have 2.5 batches.',
+bonus:{question:'A plant grows \\(\\frac23\\) inch per week. How much in \\(4\\frac12\\) weeks?',choices:['3 inches','\\(2\\frac13\\) inches','\\(6\\frac34\\) inches','\\(3\\frac12\\) inches'],answer:0,why:'\\(\\frac23\\times\\frac92=\\frac{18}{6}=3\\) inches.'}};
+const DEMO10={problem:'Sample: Solve \\(x^2 - 5x + 6 = 0\\).',topic:'Factoring quadratics',bigIdea:'If two things multiply to zero, one of them has to be zero. Factor first, then set each factor to zero.',
+steps:[{title:'Find the pair',question:'Which two numbers multiply to \\(6\\) and add to \\(-5\\)?',choices:['\\(-2\\) and \\(-3\\)','\\(2\\) and \\(3\\)','\\(-1\\) and \\(-6\\)','\\(-2\\) and \\(3\\)'],answer:0,hint:'Positive product, negative sum. What does that say about both signs?',why:'\\((-2)(-3)=6\\) and \\(-2+(-3)=-5\\).'},
+{title:'Write the factors',question:'So the equation factors as…',choices:['\\((x-2)(x-3)=0\\)','\\((x+2)(x+3)=0\\)','\\((x-2)(x+3)=0\\)','\\((x-1)(x-6)=0\\)'],answer:0,hint:'Each number from the pair goes in a factor as \\(x + \\text{number}\\).',why:'\\(x+(-2)\\) and \\(x+(-3)\\) give \\((x-2)(x-3)\\). FOIL it to check.'},
+{title:'Zero product rule',question:'What are the solutions?',choices:['\\(x=2\\) or \\(x=3\\)','\\(x=-2\\) or \\(x=-3\\)','\\(x=6\\)','\\(x=5\\)'],answer:0,hint:'What value makes \\(x-2\\) equal zero?',why:'\\(x-2=0\\) gives \\(x=2\\); \\(x-3=0\\) gives \\(x=3\\).'}],
+finalAnswer:'\\(x=2\\) or \\(x=3\\). Check: \\(4-10+6=0\\) ✓ and \\(9-15+6=0\\) ✓',
+bonus:{question:'Solve \\(x^2 + x - 12 = 0\\).',choices:['\\(x=3\\) or \\(x=-4\\)','\\(x=-3\\) or \\(x=4\\)','\\(x=6\\) or \\(x=-2\\)','\\(x=12\\)'],answer:0,why:'\\(4\\) and \\(-3\\) multiply to \\(-12\\) and add to \\(1\\): \\((x+4)(x-3)=0\\).'}};
+
+/* AI hookup ------------------------------------------------------------
+   Set AI_ENDPOINT to your backend URL (e.g. a Cloudflare Worker).
+   Never put an API key in this file: it is public.
+   Contract: POST JSON {prompt:string, image?:"data:image/jpeg;base64,..."}
+             -> 200 JSON {text:string}  (the model's raw reply)
+             -> 429 when rate limited
+   Leave it '' and the site still works with the sample dives only. */
+const AI_ENDPOINT='';
+const toDataURL=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b)});
+async function ask(prompt,opts={}){
+  const body={prompt};
+  if(opts.images&&opts.images[0])body.image=await toDataURL(opts.images[0]);
+  const r=await fetch(AI_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(r.status===429)throw{code:'rate_limited'};
+  if(!r.ok)throw{code:'error'};
+  const j=await r.json();return{text:String(j.text||'')};
+}
+
+/* boot */
+snow();drawMute();drawPearls();start();
+window.addEventListener('load',()=>math(panel));
+if(AI_ENDPOINT){sample=ask;imgOK=true}
+ready=true;
+}
+</script>
+</body>
+</html>
